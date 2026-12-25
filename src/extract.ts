@@ -12,32 +12,116 @@ export async function extractInvoice(file: File) {
     data: new Uint8Array(buffer)
   }).promise;
 
-  let text = "";
+  const allLines: string[] = [];
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
     const page = await pdf.getPage(pageNumber);
     const content = await page.getTextContent();
 
-    text += content.items
-      .map((item: any) => item.str || "")
-      .join(" ") + "\n";
+    const rows = new Map<number, { x: number; text: string }[]>();
+
+    for (const item of content.items as any[]) {
+      if (!item.str?.trim() || !item.transform) continue;
+
+      const y = Math.round(item.transform[5]);
+      const x = item.transform[4];
+
+      if (!rows.has(y)) rows.set(y, []);
+
+      rows.get(y)!.push({
+        x,
+        text: item.str.trim()
+      });
+    }
+
+    const sortedY = [...rows.keys()].sort((a, b) => b - a);
+
+    for (const y of sortedY) {
+      const line = rows
+        .get(y)!
+        .sort((a, b) => a.x - b.x)
+        .map(item => item.text)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      if (line) allLines.push(line);
+    }
   }
 
+  const text = allLines.join("\n");
+
+  // Invoice number: only match an explicit invoice number label.
   const invoiceNumber =
-    text.match(/invoice\s*(?:number|no\.?|#)?\s*[:\-]?\s*([A-Z0-9\-]+)/i)?.[1] || "Not found";
+    text.match(
+      /\binvoice\s*(?:number|no\.?|#)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-\/]*)/i
+    )?.[1] || "Not found";
+
+  // Supports numeric and written dates.
+  const datePattern =
+    /\b(?:\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})\b/i;
 
   const invoiceDate =
-    text.match(/(?:invoice\s*)?date\s*[:\-]?\s*([0-9]{1,2}[\/\-][0-9]{1,2}[\/\-][0-9]{2,4})/i)?.[1] || "Not found";
+    text.match(
+      new RegExp(
+        String.raw`\b(?:invoice\s*)?date\s*[:\-]?\s*(${datePattern.source})`,
+        "i"
+      )
+    )?.[1] || "Not found";
 
-  const total =
-    text.match(/(?:grand\s*)?total\s*(?:due)?\s*[:\-]?\s*[£$€]?\s*([0-9,]+\.\d{2})/i)?.[1] || "Not found";
+  // Prefer total due / amount due / grand total.
+  // Avoid matching Subtotal.
+  const totalLabels = [
+    /\bgrand\s+total\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i,
+    /\btotal\s+due\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i,
+    /\bamount\s+due\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i,
+    /\bbalance\s+due\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i
+  ];
 
-  const currency = text.includes("£") ? "£" : text.includes("€") ? "€" : "$";
+  let total = "Not found";
+
+  for (const pattern of totalLabels) {
+    const match = text.match(pattern);
+    if (match) {
+      total = match[1].replace(/,/g, "");
+      break;
+    }
+  }
+
+  // Fall back to a standalone Total label, never Subtotal.
+  if (total === "Not found") {
+    for (const line of allLines) {
+      const match = line.match(
+        /^\s*total\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})\s*$/i
+      );
+
+      if (match) {
+        total = match[1].replace(/,/g, "");
+      }
+    }
+  }
+
+  const currency = text.includes("£")
+    ? "£"
+    : text.includes("€")
+    ? "€"
+    : text.includes("$")
+    ? "$"
+    : "Not found";
+
+  // Look for a supplier name in the opening lines.
+  const supplierLine = allLines
+    .slice(0, 12)
+    .find(line =>
+      /\b(Ltd|Limited|LLP|PLC|Inc\.?|Corporation)\b/i.test(line)
+    );
+
+  const supplier = supplierLine || "Not found";
 
   return {
     invoiceNumber,
     invoiceDate,
-    supplier: text.split(/\s+/).slice(0, 5).join(" "),
+    supplier,
     total,
     currency
   };
