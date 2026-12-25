@@ -57,9 +57,11 @@ function valueAfterLabel(lines: string[], label: RegExp): string {
     const match = lines[i].match(label);
     if (!match) continue;
 
-    const remainder = lines[i].slice(match.index! + match[0].length)
+    const remainder = lines[i]
+      .slice(match.index! + match[0].length)
       .replace(/^\s*[:#\-–—]?\s*/, "")
       .trim();
+
     if (remainder) return remainder;
 
     const next = lines[i + 1]?.trim();
@@ -71,36 +73,69 @@ function valueAfterLabel(lines: string[], label: RegExp): string {
 }
 
 function findInvoiceNumber(lines: string[]): string {
-  const valuePattern = /\b([A-Z0-9][A-Z0-9./_-]{2,})\b/i;
-  // Accept both explicit invoice labels and standalone labels such as
-  // "Reference: HVT-55029" commonly used on scanned invoices.
-  const label = /\b(?:invoice\s*(?:number|no\.?|#|reference|ref\.?)|reference|ref\.?)\b\s*[:#\-–—]?/i;
+  // Invoice IDs must contain a digit and a separator, or use a known prefix.
+  // This prevents ordinary words such as "Retail" being mistaken for IDs.
+  const idPattern =
+    /\b([A-Z]{1,8}[-/][A-Z0-9][A-Z0-9./_-]*\d[A-Z0-9./_-]*|(?:INV|IN|BILL|BW|OS|ND|RE|HVT)[-/]?[A-Z0-9][A-Z0-9./_-]{2,})\b/i;
+
+  const explicitInvoiceLabel =
+    /\binvoice\s*(?:number|no\.?|#|reference|ref\.?)\s*[:#\-–—]?\s*/i;
+
+  // First look for an explicit invoice number label.
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const labelMatch = explicitInvoiceLabel.exec(line);
+
+    if (!labelMatch) continue;
+
+    const after = line
+      .slice(labelMatch.index + labelMatch[0].length)
+      .trim();
+
+    const sameLine = after.match(idPattern);
+    if (sameLine) return sameLine[1];
+
+    // Some PDFs and OCR results put the number on the next line.
+    for (const nearby of lines.slice(i + 1, i + 3)) {
+      const next = nearby.match(idPattern);
+      if (next) return next[1];
+    }
+  }
+
+  // Next accept standalone Reference or Ref labels.
+  // Anchor the label to the beginning to avoid customer-name false matches.
+  const referenceLabel = /^\s*(?:reference|ref\.?)\s*[:#\-–—]?\s*/i;
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim();
-    const labelMatch = label.exec(line);
+    const labelMatch = referenceLabel.exec(line);
+
     if (!labelMatch) continue;
 
-    const after = line.slice(labelMatch.index + labelMatch[0].length).trim();
-    const sameLine = after.match(valuePattern);
-    if (sameLine && !/^(date|issued|details)$/i.test(sameLine[1])) {
-      return sameLine[1];
-    }
+    const after = line
+      .slice(labelMatch[0].length)
+      .trim();
 
-    // OCR sometimes places the label and its value on separate lines.
+    const sameLine = after.match(idPattern);
+    if (sameLine) return sameLine[1];
+
     for (const nearby of lines.slice(i + 1, i + 3)) {
-      const next = nearby.match(valuePattern);
-      if (next && !/^(date|issued|details|supplier|subtotal)$/i.test(next[1])) {
-        return next[1];
-      }
+      const next = nearby.match(idPattern);
+      if (next) return next[1];
     }
   }
 
-  // Fallback for common invoice IDs when a supplier uses an unusual label.
+  // Final fallback for common supplier invoice-number prefixes.
   for (const line of lines.slice(0, 35)) {
-    const match = line.match(/\b(?:INV|IN|BILL|BW|OS|ND|RE|HVT)[\-/]?[A-Z0-9][A-Z0-9./_-]{3,}\b/i);
-    if (match && !/^(INVOICE|BILLING)$/i.test(match[0])) return match[0];
+    const match = line.match(
+      /\b(?:INV|IN|BILL|BW|OS|ND|RE|HVT)[-/]?[A-Z0-9][A-Z0-9./_-]{3,}\b/i
+    );
+
+    if (match && !/^(INVOICE|BILLING)$/i.test(match[0])) {
+      return match[0];
+    }
   }
+
   return "Not found";
 }
 
@@ -109,17 +144,22 @@ function findDate(lines: string[]): string {
     lines,
     /\b(?:invoice\s*date|date\s*of\s*issue|issued\s*on|issued|invoice\s*issued|date)\b/i
   );
-  const datePattern = /\b(?:\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*\d{4})\b/i;
+
+  const datePattern =
+    /\b(?:\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*\d{4})\b/i;
+
   const match = labelled.match(datePattern);
   if (match) return match[0];
 
   for (const line of lines) {
     if (/due date|payment due/i.test(line)) continue;
+
     if (/invoice date|date of issue|issued|^\s*date\s*[:#-]/i.test(line)) {
       const found = line.match(datePattern);
       if (found) return found[0];
     }
   }
+
   return "Not found";
 }
 
@@ -131,15 +171,25 @@ function findTotal(lines: string[]): string {
     /\bbalance\s*due\b/i,
     /\btotal\b/i,
   ];
-  const money = /(?:£|€|\$|GBP|EUR|USD)?\s*([0-9]{1,3}(?:[, ][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))/i;
+
+  const money =
+    /(?:£|€|\$|GBP|EUR|USD)?\s*([0-9]{1,3}(?:[, ][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))/i;
 
   for (const label of priorities) {
     for (const line of lines) {
-      if (!label.test(line) || /sub\s*total|tax total|vat total/i.test(line)) continue;
+      if (!label.test(line) || /sub\s*total|tax total|vat total/i.test(line)) {
+        continue;
+      }
+
       const match = line.match(money);
-      if (match) return match[1].replace(/[ ,]/g, "").replace(/,(?=\d{2}$)/, ".");
+      if (match) {
+        return match[1]
+          .replace(/[ ,]/g, "")
+          .replace(/,(?=\d{2}$)/, ".");
+      }
     }
   }
+
   return "Not found";
 }
 
@@ -153,72 +203,127 @@ function findCurrency(text: string): string {
 }
 
 function findSupplier(lines: string[]): string {
-  const companyEnding = /\b(?:LTD|LIMITED|LLP|PLC|INC\.?|LLC|CORP(?:ORATION)?|GMBH|OY|BV|S\.A\.?|SRL)\b\.?$/i;
-  const ignored = /^(invoice|tax invoice|sample invoice|billing details|bill to|from|statement|receipt)$/i;
+  const companyEnding =
+    /\b(?:LTD|LIMITED|LLP|PLC|INC\.?|LLC|CORP(?:ORATION)?|GMBH|OY|BV|S\.A\.?|SRL)\b\.?$/i;
+
+  const ignored =
+    /^(invoice|tax invoice|sample invoice|billing details|bill to|from|statement|receipt)$/i;
+
   const opening = lines.slice(0, 24);
 
   for (let i = 0; i < opening.length; i++) {
-    const current = opening[i].replace(/^\s*(?:from\s*:?\s*)/i, "").trim();
+    const current = opening[i]
+      .replace(/^\s*(?:from\s*:?\s*)/i, "")
+      .trim();
+
     if (ignored.test(current)) continue;
     if (companyEnding.test(current)) return current;
 
     const next = opening[i + 1]?.trim();
-    if (next && companyEnding.test(next) && !ignored.test(current) && current.length < 65) {
+
+    if (
+      next &&
+      companyEnding.test(next) &&
+      !ignored.test(current) &&
+      current.length < 65
+    ) {
       return `${current} ${next}`.replace(/\s+/g, " ").trim();
     }
   }
 
   // Fallback: use the first plausible named heading, not the customer's Bill To name.
   for (const line of opening.slice(0, 12)) {
-    if (ignored.test(line) || /\b(?:invoice|bill to|ship to|date|reference)\b/i.test(line)) continue;
-    if (/[A-Za-z]{3,}/.test(line) && line.length >= 5 && line.length <= 70) return line;
+    if (
+      ignored.test(line) ||
+      /\b(?:invoice|bill to|ship to|date|reference)\b/i.test(line)
+    ) {
+      continue;
+    }
+
+    if (/[A-Za-z]{3,}/.test(line) && line.length >= 5 && line.length <= 70) {
+      return line;
+    }
   }
+
   return "Not found";
 }
 
-async function extractPdfText(pdf: pdfjsLib.PDFDocumentProxy): Promise<string[]> {
+async function extractPdfText(
+  pdf: pdfjsLib.PDFDocumentProxy
+): Promise<string[]> {
   const allLines: string[] = [];
+
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
     const page = await pdf.getPage(pageNumber);
     const content = await page.getTextContent();
     const items: TextItem[] = [];
 
     for (const raw of content.items as any[]) {
-      if (typeof raw.str !== "string" || !raw.str.trim() || !raw.transform) continue;
-      items.push({ x: raw.transform[4], y: raw.transform[5], text: raw.str.trim() });
+      if (typeof raw.str !== "string" || !raw.str.trim() || !raw.transform) {
+        continue;
+      }
+
+      items.push({
+        x: raw.transform[4],
+        y: raw.transform[5],
+        text: raw.str.trim(),
+      });
     }
+
     allLines.push(...buildRows(items));
   }
+
   return allLines;
 }
 
-async function extractWithOcr(pdf: pdfjsLib.PDFDocumentProxy): Promise<string[]> {
+async function extractWithOcr(
+  pdf: pdfjsLib.PDFDocumentProxy
+): Promise<string[]> {
   const worker = await createWorker("eng");
   const ocrLines: string[] = [];
+
   try {
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const viewport = page.getViewport({ scale: 2 });
       const canvas = document.createElement("canvas");
       const context = canvas.getContext("2d");
+
       if (!context) continue;
+
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
-      await page.render({ canvasContext: context, viewport }).promise;
+
+      await page.render({
+        canvasContext: context,
+        viewport,
+      }).promise;
+
       const result = await worker.recognize(canvas);
-      ocrLines.push(...cleanText(result.data.text).split("\n").map((line) => line.trim()).filter(Boolean));
+
+      ocrLines.push(
+        ...cleanText(result.data.text)
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+      );
+
       canvas.width = 0;
       canvas.height = 0;
     }
   } finally {
     await worker.terminate();
   }
+
   return ocrLines;
 }
 
 export async function extractInvoice(file: File): Promise<InvoiceData> {
   const buffer = await file.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+
+  const pdf = await pdfjsLib.getDocument({
+    data: new Uint8Array(buffer),
+  }).promise;
 
   let lines = await extractPdfText(pdf);
   const selectableText = cleanText(lines.join("\n"));
@@ -226,10 +331,13 @@ export async function extractInvoice(file: File): Promise<InvoiceData> {
   // Image-only scans have little or no selectable text. Use OCR only when needed.
   if (selectableText.replace(/\s/g, "").length < 40) {
     const ocrLines = await extractWithOcr(pdf);
-    if (ocrLines.length) lines = ocrLines;
+    if (ocrLines.length) {
+      lines = ocrLines;
+    }
   }
 
   const fullText = cleanText(lines.join("\n"));
+
   return {
     invoiceNumber: findInvoiceNumber(lines),
     invoiceDate: findDate(lines),
