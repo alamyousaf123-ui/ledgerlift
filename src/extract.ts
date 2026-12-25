@@ -1,180 +1,232 @@
 import * as pdfjsLib from "pdfjs-dist";
+import { createWorker } from "tesseract.js";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   "pdfjs-dist/build/pdf.worker.min.mjs",
   import.meta.url
 ).toString();
 
-type TextItem = {
-  x: number;
-  y: number;
-  text: string;
+export type InvoiceData = {
+  invoiceNumber: string;
+  invoiceDate: string;
+  supplier: string;
+  total: string;
+  currency: string;
 };
 
-type TextRow = {
-  y: number;
-  items: { x: number; text: string }[];
-};
+type TextItem = { x: number; y: number; text: string };
+type TextRow = { y: number; items: { x: number; text: string }[] };
 
-export async function extractInvoice(file: File) {
-  const buffer = await file.arrayBuffer();
+function buildRows(items: TextItem[]): string[] {
+  items.sort((a, b) => b.y - a.y || a.x - b.x);
+  const rows: TextRow[] = [];
 
-  const pdf = await pdfjsLib.getDocument({
-    data: new Uint8Array(buffer)
-  }).promise;
+  for (const item of items) {
+    let row = rows.find((candidate) => Math.abs(candidate.y - item.y) <= 2.5);
+    if (!row) {
+      row = { y: item.y, items: [] };
+      rows.push(row);
+    }
+    row.items.push({ x: item.x, text: item.text });
+  }
 
+  return rows
+    .sort((a, b) => b.y - a.y)
+    .map((row) =>
+      row.items
+        .sort((a, b) => a.x - b.x)
+        .map((item) => item.text)
+        .join(" ")
+        .replace(/\s+/g, " ")
+        .trim()
+    )
+    .filter(Boolean);
+}
+
+function cleanText(value: string): string {
+  return value
+    .replace(/[\u00a0\u2007\u202f]/g, " ")
+    .replace(/[|]/g, " ")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\r/g, "\n")
+    .trim();
+}
+
+function valueAfterLabel(lines: string[], label: RegExp): string {
+  for (let i = 0; i < lines.length; i++) {
+    const match = lines[i].match(label);
+    if (!match) continue;
+
+    const remainder = lines[i].slice(match.index! + match[0].length)
+      .replace(/^\s*[:#\-–—]?\s*/, "")
+      .trim();
+    if (remainder) return remainder;
+
+    const next = lines[i + 1]?.trim();
+    if (next && !/^(invoice|billing details|payment due|due date)$/i.test(next)) {
+      return next;
+    }
+  }
+  return "";
+}
+
+function findInvoiceNumber(lines: string[]): string {
+  const label = /\binvoice\s*(?:number|no\.?|#|reference|ref\.?)(?=\s|:|#|$)/i;
+  const valuePattern = /\b([A-Z0-9][A-Z0-9./_-]{2,})\b/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const labelMatch = label.exec(line);
+    if (!labelMatch) continue;
+
+    const after = line.slice(labelMatch.index + labelMatch[0].length)
+      .replace(/^\s*[:#\-–—]?\s*/, "");
+    const sameLine = after.match(valuePattern);
+    if (sameLine && !/^(date|issued|details)$/i.test(sameLine[1])) return sameLine[1];
+
+    const next = lines[i + 1]?.match(valuePattern);
+    if (next) return next[1];
+  }
+
+  // Fallback for common invoice IDs when a supplier uses an unusual label.
+  for (const line of lines.slice(0, 35)) {
+    const match = line.match(/\b(?:INV|IN|BILL|BW|OS|ND|RE|HVT)[-/]?[A-Z0-9][A-Z0-9./_-]{3,}\b/i);
+    if (match && !/^(INVOICE|BILLING)$/i.test(match[0])) return match[0];
+  }
+  return "Not found";
+}
+
+function findDate(lines: string[]): string {
+  const labelled = valueAfterLabel(
+    lines,
+    /\b(?:invoice\s*date|date\s*of\s*issue|issued\s*on|issued|invoice\s*issued|date)\b/i
+  );
+  const datePattern = /\b(?:\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*\d{4})\b/i;
+  const match = labelled.match(datePattern);
+  if (match) return match[0];
+
+  for (const line of lines) {
+    if (/due date|payment due/i.test(line)) continue;
+    if (/invoice date|date of issue|issued|^\s*date\s*[:#-]/i.test(line)) {
+      const found = line.match(datePattern);
+      if (found) return found[0];
+    }
+  }
+  return "Not found";
+}
+
+function findTotal(lines: string[]): string {
+  const priorities = [
+    /\bamount\s*(?:payable|due)\b/i,
+    /\bgrand\s*total\b/i,
+    /\btotal\s*due\b/i,
+    /\bbalance\s*due\b/i,
+    /\btotal\b/i,
+  ];
+  const money = /(?:£|€|\$|GBP|EUR|USD)?\s*([0-9]{1,3}(?:[, ][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))/i;
+
+  for (const label of priorities) {
+    for (const line of lines) {
+      if (!label.test(line) || /sub\s*total|tax total|vat total/i.test(line)) continue;
+      const match = line.match(money);
+      if (match) return match[1].replace(/[ ,]/g, "").replace(/,(?=\d{2}$)/, ".");
+    }
+  }
+  return "Not found";
+}
+
+function findCurrency(text: string): string {
+  if (/€|\bEUR\b/i.test(text)) return "€";
+  if (/\$|\bUSD\b/i.test(text)) return "$";
+  if (/£|\bGBP\b/i.test(text)) return "£";
+  if (/\bCAD\b/i.test(text)) return "CAD";
+  if (/\bAUD\b/i.test(text)) return "AUD";
+  return "Not found";
+}
+
+function findSupplier(lines: string[]): string {
+  const companyEnding = /\b(?:LTD|LIMITED|LLP|PLC|INC\.?|LLC|CORP(?:ORATION)?|GMBH|OY|BV|S\.A\.?|SRL)\b\.?$/i;
+  const ignored = /^(invoice|tax invoice|sample invoice|billing details|bill to|from|statement|receipt)$/i;
+  const opening = lines.slice(0, 24);
+
+  for (let i = 0; i < opening.length; i++) {
+    const current = opening[i].replace(/^\s*(?:from\s*:?\s*)/i, "").trim();
+    if (ignored.test(current)) continue;
+    if (companyEnding.test(current)) return current;
+
+    const next = opening[i + 1]?.trim();
+    if (next && companyEnding.test(next) && !ignored.test(current) && current.length < 65) {
+      return `${current} ${next}`.replace(/\s+/g, " ").trim();
+    }
+  }
+
+  // Fallback: use the first plausible named heading, not the customer's Bill To name.
+  for (const line of opening.slice(0, 12)) {
+    if (ignored.test(line) || /\b(?:invoice|bill to|ship to|date|reference)\b/i.test(line)) continue;
+    if (/[A-Za-z]{3,}/.test(line) && line.length >= 5 && line.length <= 70) return line;
+  }
+  return "Not found";
+}
+
+async function extractPdfText(pdf: pdfjsLib.PDFDocumentProxy): Promise<string[]> {
   const allLines: string[] = [];
-
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
     const page = await pdf.getPage(pageNumber);
     const content = await page.getTextContent();
-
     const items: TextItem[] = [];
 
-    for (const item of content.items as any[]) {
-      if (!item.str?.trim() || !item.transform) continue;
-
-      items.push({
-        x: item.transform[4],
-        y: item.transform[5],
-        text: item.str.trim()
-      });
+    for (const raw of content.items as any[]) {
+      if (typeof raw.str !== "string" || !raw.str.trim() || !raw.transform) continue;
+      items.push({ x: raw.transform[4], y: raw.transform[5], text: raw.str.trim() });
     }
+    allLines.push(...buildRows(items));
+  }
+  return allLines;
+}
 
-    items.sort((a, b) => b.y - a.y || a.x - b.x);
-
-    const rows: TextRow[] = [];
-
-    for (const item of items) {
-      const existingRow = rows.find(
-        row => Math.abs(row.y - item.y) <= 2.5
-      );
-
-      if (existingRow) {
-        existingRow.items.push({
-          x: item.x,
-          text: item.text
-        });
-      } else {
-        rows.push({
-          y: item.y,
-          items: [{
-            x: item.x,
-            text: item.text
-          }]
-        });
-      }
+async function extractWithOcr(pdf: pdfjsLib.PDFDocumentProxy): Promise<string[]> {
+  const worker = await createWorker("eng");
+  const ocrLines: string[] = [];
+  try {
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+      const page = await pdf.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      if (!context) continue;
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvasContext: context, viewport }).promise;
+      const result = await worker.recognize(canvas);
+      ocrLines.push(...cleanText(result.data.text).split("\n").map((line) => line.trim()).filter(Boolean));
+      canvas.width = 0;
+      canvas.height = 0;
     }
+  } finally {
+    await worker.terminate();
+  }
+  return ocrLines;
+}
 
-    rows.sort((a, b) => b.y - a.y);
+export async function extractInvoice(file: File): Promise<InvoiceData> {
+  const buffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
 
-    for (const row of rows) {
-      const line = row.items
-        .sort((a, b) => a.x - b.x)
-        .map(item => item.text)
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
+  let lines = await extractPdfText(pdf);
+  const selectableText = cleanText(lines.join("\n"));
 
-      if (line) allLines.push(line);
-    }
+  // Image-only scans have little or no selectable text. Use OCR only when needed.
+  if (selectableText.replace(/\s/g, "").length < 40) {
+    const ocrLines = await extractWithOcr(pdf);
+    if (ocrLines.length) lines = ocrLines;
   }
 
-  const text = allLines.join("\n");
-
-  // Extract invoice number from the same visual line.
-  let invoiceNumber = "Not found";
-
-  for (const line of allLines) {
-    const match = line.match(
-      /\binvoice\s*(?:number|no\.?|#)\s*[:\-]?\s*([A-Z0-9][A-Z0-9./-]*)/i
-    );
-
-    if (match) {
-      invoiceNumber = match[1];
-      break;
-    }
-  }
-
-  // Extract invoice date.
-  const datePattern =
-    /\b(?:\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})\b/i;
-
-  let invoiceDate = "Not found";
-
-  for (const line of allLines) {
-    const match = line.match(
-      new RegExp(
-        String.raw`\binvoice\s*date\s*[:\-]?\s*(${datePattern.source})`,
-        "i"
-      )
-    );
-
-    if (match) {
-      invoiceDate = match[1];
-      break;
-    }
-  }
-
-  // Extract total due.
-  const totalPatterns = [
-    /\bgrand\s+total\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i,
-    /\btotal\s+due\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i,
-    /\bamount\s+due\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i,
-    /\bbalance\s+due\b\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})/i
-  ];
-
-  let total = "Not found";
-
-  for (const line of allLines) {
-    for (const pattern of totalPatterns) {
-      const match = line.match(pattern);
-
-      if (match) {
-        total = match[1].replace(/,/g, "");
-        break;
-      }
-    }
-
-    if (total !== "Not found") break;
-  }
-
-  if (total === "Not found") {
-    for (const line of allLines) {
-      const match = line.match(
-        /^\s*total\s*[:\-]?\s*[£$€]?\s*([\d,]+\.\d{2})\s*$/i
-      );
-
-      if (match) {
-        total = match[1].replace(/,/g, "");
-        break;
-      }
-    }
-  }
-
-  // Detect currency.
-  const currency = text.includes("£")
-    ? "£"
-    : text.includes("€")
-    ? "€"
-    : text.includes("$")
-    ? "$"
-    : "Not found";
-
-  // Detect supplier.
-  const supplierLine = allLines
-    .slice(0, 20)
-    .find(line =>
-      /\b(Ltd|Limited|LLP|PLC|Inc\.?|Corporation)\b/i.test(line)
-    );
-
-  const supplier = supplierLine || "Not found";
-
+  const fullText = cleanText(lines.join("\n"));
   return {
-    invoiceNumber,
-    invoiceDate,
-    supplier,
-    total,
-    currency
+    invoiceNumber: findInvoiceNumber(lines),
+    invoiceDate: findDate(lines),
+    supplier: findSupplier(lines),
+    total: findTotal(lines),
+    currency: findCurrency(fullText),
   };
 }
