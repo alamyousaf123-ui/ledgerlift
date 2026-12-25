@@ -71,26 +71,34 @@ function valueAfterLabel(lines: string[], label: RegExp): string {
 }
 
 function findInvoiceNumber(lines: string[]): string {
-  const label = /\binvoice\s*(?:number|no\.?|#|reference|ref\.?)(?=\s|:|#|$)/i;
   const valuePattern = /\b([A-Z0-9][A-Z0-9./_-]{2,})\b/i;
+  // Accept both explicit invoice labels and standalone labels such as
+  // "Reference: HVT-55029" commonly used on scanned invoices.
+  const label = /\b(?:invoice\s*(?:number|no\.?|#|reference|ref\.?)|reference|ref\.?)\b\s*[:#\-–—]?/i;
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+    const line = lines[i].trim();
     const labelMatch = label.exec(line);
     if (!labelMatch) continue;
 
-    const after = line.slice(labelMatch.index + labelMatch[0].length)
-      .replace(/^\s*[:#\-–—]?\s*/, "");
+    const after = line.slice(labelMatch.index + labelMatch[0].length).trim();
     const sameLine = after.match(valuePattern);
-    if (sameLine && !/^(date|issued|details)$/i.test(sameLine[1])) return sameLine[1];
+    if (sameLine && !/^(date|issued|details)$/i.test(sameLine[1])) {
+      return sameLine[1];
+    }
 
-    const next = lines[i + 1]?.match(valuePattern);
-    if (next) return next[1];
+    // OCR sometimes places the label and its value on separate lines.
+    for (const nearby of lines.slice(i + 1, i + 3)) {
+      const next = nearby.match(valuePattern);
+      if (next && !/^(date|issued|details|supplier|subtotal)$/i.test(next[1])) {
+        return next[1];
+      }
+    }
   }
 
   // Fallback for common invoice IDs when a supplier uses an unusual label.
   for (const line of lines.slice(0, 35)) {
-    const match = line.match(/\b(?:INV|IN|BILL|BW|OS|ND|RE|HVT)[-/]?[A-Z0-9][A-Z0-9./_-]{3,}\b/i);
+    const match = line.match(/\b(?:INV|IN|BILL|BW|OS|ND|RE|HVT)[\-/]?[A-Z0-9][A-Z0-9./_-]{3,}\b/i);
     if (match && !/^(INVOICE|BILLING)$/i.test(match[0])) return match[0];
   }
   return "Not found";
