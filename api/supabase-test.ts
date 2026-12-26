@@ -1,52 +1,41 @@
-import { createClient } from "@supabase/supabase-js";
-
 export default async function handler(req: any, res: any) {
-  if (req.method !== "GET") {
-    return res.status(405).json({
-      status: "error",
-      message: "Method not allowed"
-    });
-  }
+  const rawUrl = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_ANON_KEY;
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_ANON_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
+  if (!rawUrl || !key) {
     return res.status(500).json({
       status: "error",
-      message: "Missing Supabase environment variable",
-      urlPresent: Boolean(supabaseUrl),
-      keyPresent: Boolean(supabaseKey)
+      urlPresent: Boolean(rawUrl),
+      keyPresent: Boolean(key)
     });
   }
 
   try {
-    const supabase = createClient(supabaseUrl, supabaseKey);
+    const url = new URL(rawUrl);
+    url.pathname = url.pathname.replace(/\/rest\/v1\/?$/, "");
 
-    const { error } = await supabase
-      .from("conversion_credits")
-      .select("id", { count: "exact", head: true });
+    const response = await fetch(
+      `${url.origin}/rest/v1/conversion_credits?select=id&limit=1`,
+      {
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`
+        }
+      }
+    );
 
-    if (error) {
-      return res.status(500).json({
-        status: "error",
-        message: error.message,
-        code: error.code,
-        details: error.details,
-        hint: error.hint
-      });
-    }
+    const body = await response.text();
 
     return res.status(200).json({
-      status: "ok",
-      app: "LedgerLift",
-      database: "connected",
-      table: "conversion_credits"
+      status: response.ok ? "ok" : "error",
+      httpStatus: response.status,
+      response: body.slice(0, 500)
     });
   } catch (error: any) {
     return res.status(500).json({
       status: "error",
-      message: error?.message || "Unexpected connection error"
+      errorName: error?.name || "Unknown",
+      errorMessage: error?.message || "No error message available"
     });
   }
 }
