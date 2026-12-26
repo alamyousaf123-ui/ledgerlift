@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
 import * as XLSX from "xlsx";
@@ -30,6 +31,10 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
 
+  const [credits, setCredits] = useState<number | null>(null);
+  const [creditsLoading, setCreditsLoading] = useState(false);
+  const [creditsError, setCreditsError] = useState("");
+
   useEffect(() => {
     if (!supabase) return;
 
@@ -50,6 +55,7 @@ export default function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+
       if (session?.user) {
         setAuthMessage("You are signed in.");
       }
@@ -60,6 +66,53 @@ export default function App() {
       subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCredits() {
+      if (!supabase || !user) {
+        setCredits(null);
+        setCreditsError("");
+        return;
+      }
+
+      setCreditsLoading(true);
+      setCreditsError("");
+
+      try {
+        const { data, error } = await supabase
+          .from("credit_balances")
+          .select("balance")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!cancelled) {
+          setCredits(Number(data?.balance ?? 0));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setCreditsError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load your credit balance."
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setCreditsLoading(false);
+        }
+      }
+    }
+
+    loadCredits();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
 
   async function signIn() {
     if (!supabase) {
@@ -110,6 +163,7 @@ export default function App() {
       if (error) throw error;
 
       setUser(null);
+      setCredits(null);
       setAuthMessage("You have signed out.");
     } catch (err) {
       setAuthMessage(
@@ -165,6 +219,26 @@ export default function App() {
         ) : user ? (
           <div>
             <p>Signed in as: {user.email}</p>
+
+            <h3>Your credits</h3>
+
+            {creditsLoading ? (
+              <p>Loading your balance...</p>
+            ) : creditsError ? (
+              <p className="error">{creditsError}</p>
+            ) : (
+              <p>
+                Available credits: <strong>{credits ?? 0}</strong>
+              </p>
+            )}
+
+            <button
+              onClick={() => setUser({ ...user })}
+              disabled={creditsLoading}
+            >
+              Refresh balance
+            </button>
+
             <button onClick={signOut} disabled={authBusy}>
               {authBusy ? "Signing out..." : "Sign out"}
             </button>
