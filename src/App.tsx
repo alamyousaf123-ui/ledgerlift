@@ -340,7 +340,7 @@ export default function App() {
             <p>Supplier: {data.supplier}</p>
             <p>Total: {data.currency} {data.total}</p>
 
-            <button onClick={downloadExcel}>
+            <button onClick={downloadExcel} disabled={downloadBusy || creditsLoading || (credits ?? 0) < 1 || !downloadRequestId}>
               Download Excel file
             </button>
           </div>
