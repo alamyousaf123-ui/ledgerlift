@@ -34,6 +34,8 @@ export default function App() {
   const [credits, setCredits] = useState<number | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
   const [creditsError, setCreditsError] = useState("");
+  const [downloadBusy, setDownloadBusy] = useState(false);
+  const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -176,6 +178,14 @@ export default function App() {
 
   async function convert() {
     if (!file) return;
+    if (!user) {
+      setError("Please sign in before converting an invoice.");
+      return;
+    }
+    if (credits === null || credits < 1) {
+      setError("You need at least one credit to download an Excel file.");
+      return;
+    }
 
     setLoading(true);
     setError("");
@@ -184,6 +194,7 @@ export default function App() {
     try {
       const result = await extractInvoice(file);
       setData(result);
+      setDownloadRequestId(crypto.randomUUID());
     } catch {
       setError("We couldn't read this PDF. Please try another invoice.");
     } finally {
@@ -191,14 +202,45 @@ export default function App() {
     }
   }
 
-  function downloadExcel() {
-    if (!data) return;
+  async function downloadExcel() {
+    if (!data || !supabase || !user || !downloadRequestId || downloadBusy) return;
 
-    const worksheet = XLSX.utils.json_to_sheet([data]);
-    const workbook = XLSX.utils.book_new();
+    setDownloadBusy(true);
+    setError("");
 
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
-    XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session?.access_token) {
+        throw new Error("Your login session has expired. Please sign in again.");
+      }
+
+      const worksheet = XLSX.utils.json_to_sheet([data]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
+
+      const response = await fetch("/api/consume-credit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+        body: JSON.stringify({ requestId: downloadRequestId }),
+      });
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        if (typeof result.balance === "number") setCredits(result.balance);
+        throw new Error(result.error || "We couldn't use your credit. Please try again.");
+      }
+
+      setCredits(Number(result.balance));
+      XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+      setDownloadRequestId(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The Excel file could not be downloaded.");
+    } finally {
+      setDownloadBusy(false);
+    }
   }
 
   return (
@@ -277,13 +319,14 @@ export default function App() {
           onChange={(event) => {
             setFile(event.target.files?.[0] || null);
             setData(null);
+            setDownloadRequestId(null);
             setError("");
           }}
         />
 
         {file && <p>Selected: {file.name}</p>}
 
-        <button onClick={convert} disabled={!file || loading}>
+        <button onClick={convert} disabled={!file || loading || !user || creditsLoading || (credits ?? 0) < 1}>
           {loading ? "Converting..." : "Convert invoice"}
         </button>
 
