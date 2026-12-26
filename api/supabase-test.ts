@@ -2,7 +2,10 @@ import { createClient } from "@supabase/supabase-js";
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      status: "error",
+      message: "Method not allowed"
+    });
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -11,7 +14,9 @@ export default async function handler(req: any, res: any) {
   if (!supabaseUrl || !supabaseKey) {
     return res.status(500).json({
       status: "error",
-      message: "Supabase environment variables are missing"
+      message: "Missing Supabase environment variable",
+      urlPresent: Boolean(supabaseUrl),
+      keyPresent: Boolean(supabaseKey)
     });
   }
 
@@ -25,7 +30,10 @@ export default async function handler(req: any, res: any) {
     if (error) {
       return res.status(500).json({
         status: "error",
-        message: "Supabase connection test failed"
+        message: error.message,
+        code: error.code,
+        details: error.details,
+        hint: error.hint
       });
     }
 
@@ -35,9 +43,10 @@ export default async function handler(req: any, res: any) {
       database: "connected",
       table: "conversion_credits"
     });
-  } catch {
+  } catch (error: any) {
     return res.status(500).json({
       status: "error",
-      message: "Unable to connect to Supabase"
+      message: error?.message || "Unexpected connection error"
     });
   }
+}
