@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient, type User } from "@supabase/supabase-js";
 import * as XLSX from "xlsx";
 import { extractInvoice } from "./extract";
 
@@ -10,11 +11,114 @@ type InvoiceData = {
   currency: string;
 };
 
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+
+const supabase =
+  supabaseUrl && supabaseKey
+    ? createClient(supabaseUrl, supabaseKey)
+    : null;
+
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
   const [data, setData] = useState<InvoiceData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const [user, setUser] = useState<User | null>(null);
+  const [email, setEmail] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
+
+  useEffect(() => {
+    if (!supabase) return;
+
+    let mounted = true;
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!mounted) return;
+
+      if (error) {
+        setAuthMessage(error.message);
+        return;
+      }
+
+      setUser(data.session?.user ?? null);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        setAuthMessage("You are signed in.");
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  async function signIn() {
+    if (!supabase) {
+      setAuthMessage("Customer accounts are not configured yet.");
+      return;
+    }
+
+    const cleanEmail = email.trim();
+
+    if (!cleanEmail) {
+      setAuthMessage("Please enter your email address.");
+      return;
+    }
+
+    setAuthBusy(true);
+    setAuthMessage("");
+
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          emailRedirectTo: window.location.origin,
+        },
+      });
+
+      if (error) throw error;
+
+      setAuthMessage(
+        "Login link sent. Check your inbox and spam folder, then open the link on this device."
+      );
+    } catch (err) {
+      setAuthMessage(
+        err instanceof Error ? err.message : "We couldn't send the login link."
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function signOut() {
+    if (!supabase) return;
+
+    setAuthBusy(true);
+    setAuthMessage("");
+
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+
+      setUser(null);
+      setAuthMessage("You have signed out.");
+    } catch (err) {
+      setAuthMessage(
+        err instanceof Error ? err.message : "We couldn't sign you out."
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  }
 
   async function convert() {
     if (!file) return;
@@ -38,6 +142,7 @@ export default function App() {
 
     const worksheet = XLSX.utils.json_to_sheet([data]);
     const workbook = XLSX.utils.book_new();
+
     XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
     XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
   }
@@ -48,6 +153,45 @@ export default function App() {
         <h1>LedgerLift</h1>
         <p>Turn your invoices into Excel spreadsheets.</p>
       </header>
+
+      <section className="panel">
+        <h2>Customer account</h2>
+
+        {!supabase ? (
+          <p className="error">
+            Customer accounts are temporarily unavailable because the account
+            connection is not configured.
+          </p>
+        ) : user ? (
+          <div>
+            <p>Signed in as: {user.email}</p>
+            <button onClick={signOut} disabled={authBusy}>
+              {authBusy ? "Signing out..." : "Sign out"}
+            </button>
+          </div>
+        ) : (
+          <div>
+            <p>Sign in with your email to access your customer account.</p>
+
+            <input
+              type="email"
+              value={email}
+              placeholder="Enter your email address"
+              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+            />
+
+            <button
+              onClick={signIn}
+              disabled={authBusy || !email.trim()}
+            >
+              {authBusy ? "Sending..." : "Email me a login link"}
+            </button>
+          </div>
+        )}
+
+        {authMessage && <p>{authMessage}</p>}
+      </section>
 
       <section className="panel">
         <h2>PDF to Excel</h2>
@@ -78,6 +222,7 @@ export default function App() {
             <p>Date: {data.invoiceDate}</p>
             <p>Supplier: {data.supplier}</p>
             <p>Total: {data.currency} {data.total}</p>
+
             <button onClick={downloadExcel}>
               Download Excel file
             </button>
