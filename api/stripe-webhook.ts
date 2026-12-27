@@ -1,161 +1,108 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};
-
+export const config = { api: { bodyParser: false } };
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-
-const supabase = createClient(
-  process.env.SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!,
-  {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  }
-);
+const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
+const supabaseAnon = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
 
 async function getRawBody(req: any): Promise<Buffer> {
   const chunks: Buffer[] = [];
-
-  for await (const chunk of req) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  }
-
+  for await (const chunk of req) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
   return Buffer.concat(chunks);
 }
 
 async function findUserByEmail(email: string) {
   const target = email.trim().toLowerCase();
-
   for (let page = 1; page <= 100; page++) {
-    const { data, error } = await supabase.auth.admin.listUsers({
-      page,
-      perPage: 1000,
-    });
-
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
     if (error) throw error;
-
-    const user = data.users.find(
-      (item) => item.email?.toLowerCase() === target
-    );
-
+    const user = data.users.find((item) => item.email?.toLowerCase() === target);
     if (user) return user;
     if (data.users.length < 1000) break;
   }
-
   return null;
 }
 
-export default async function handler(req: any, res: any) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+async function sendPurchaseSignInEmail(eventId: string, userId: string, email: string, credits: number, packageLabel: string) {
+  const { error: insertError } = await supabase.from("purchase_email_notifications").upsert({
+    stripe_event_id: eventId, user_id: userId, email, credits, status: "pending",
+  }, { onConflict: "stripe_event_id", ignoreDuplicates: true });
+  if (insertError) throw insertError;
+
+  const { data: claimed, error: claimError } = await supabase.rpc("claim_purchase_email_notification", { p_event_id: eventId });
+  if (claimError) throw claimError;
+  const claim = Array.isArray(claimed) ? claimed[0] : claimed;
+  if (!claim) {
+    const { data: existing, error: readError } = await supabase.from("purchase_email_notifications")
+      .select("status").eq("stripe_event_id", eventId).maybeSingle();
+    if (readError) throw readError;
+    return { sent: existing?.status === "sent", inProgress: existing?.status === "sending" };
   }
 
+  const redirectUrl = new URL("/", process.env.LEDGERLIFT_APP_URL || "https://ledgerlift-beige.vercel.app");
+  redirectUrl.searchParams.set("purchase", "success");
+  redirectUrl.searchParams.set("credits", String(credits));
+  redirectUrl.searchParams.set("package", packageLabel);
+
+  const { error: emailError } = await supabaseAnon.auth.signInWithOtp({
+    email, options: { emailRedirectTo: redirectUrl.toString(), shouldCreateUser: false },
+  });
+  if (emailError) {
+    await supabase.from("purchase_email_notifications").update({
+      status: "pending", last_error: emailError.message.slice(0, 1000), updated_at: new Date().toISOString(),
+    }).eq("stripe_event_id", eventId);
+    throw emailError;
+  }
+
+  const { error: markSentError } = await supabase.from("purchase_email_notifications").update({
+    status: "sent", sent_at: new Date().toISOString(), last_error: null, updated_at: new Date().toISOString(),
+  }).eq("stripe_event_id", eventId);
+  if (markSentError) throw markSentError;
+  return { sent: true, inProgress: false };
+}
+
+export default async function handler(req: any, res: any) {
+  if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed" }); }
   const signature = req.headers["stripe-signature"];
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-  if (!signature || !webhookSecret) {
-    return res.status(400).json({
-      error: "Missing Stripe webhook configuration",
-    });
-  }
-
+  if (!signature || !webhookSecret) return res.status(400).json({ error: "Missing Stripe webhook configuration" });
   let event: Stripe.Event;
-
-  try {
-    const rawBody = await getRawBody(req);
-    event = stripe.webhooks.constructEvent(
-      rawBody,
-      signature,
-      webhookSecret
-    );
-  } catch {
-    return res.status(400).json({
-      error: "Invalid Stripe webhook signature",
-    });
-  }
-
-  if (
-    event.type !== "checkout.session.completed" &&
-    event.type !== "checkout.session.async_payment_succeeded"
-  ) {
+  try { event = stripe.webhooks.constructEvent(await getRawBody(req), signature, webhookSecret); }
+  catch { return res.status(400).json({ error: "Invalid Stripe webhook signature" }); }
+  if (event.livemode !== true) return res.status(400).json({ error: "Live webhook only accepts live-mode events" });
+  if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return res.status(200).json({ received: true });
   }
-
   try {
     const session = event.data.object as Stripe.Checkout.Session;
-
-    if (session.payment_status !== "paid") {
-      return res.status(200).json({
-        received: true,
-        message: "Payment not yet paid",
-      });
-    }
-
-    if (session.currency !== "gbp") {
-      return res.status(400).json({ error: "Unexpected currency" });
-    }
-
-    const creditPackages: Record<number, number> = {
-      299: 1,
-      999: 10,
-      2499: 30,
+    if (session.payment_status !== "paid") return res.status(200).json({ received: true, message: "Payment not yet paid" });
+    if (session.currency !== "gbp") return res.status(400).json({ error: "Unexpected currency" });
+    const creditPackages: Record<number, { credits: number; label: string }> = {
+      299: { credits: 1, label: "single" },
+      999: { credits: 10, label: "ten" },
+      2499: { credits: 30, label: "thirty" },
     };
-
-    const credits = creditPackages[session.amount_total ?? -1];
-
-    if (!credits) {
-      return res.status(400).json({
-        error: "Unrecognised payment amount",
-      });
-    }
-
-    const email =
-      session.customer_details?.email ||
-      session.customer_email;
-
-    if (!email) {
-      return res.status(400).json({
-        error: "Customer email missing",
-      });
-    }
-
+    const purchase = creditPackages[session.amount_total ?? -1];
+    if (!purchase) return res.status(400).json({ error: "Unrecognised payment amount" });
+    const email = session.customer_details?.email || session.customer_email;
+    if (!email) return res.status(400).json({ error: "Customer email missing" });
     const user = await findUserByEmail(email);
-
-    if (!user) {
-      return res.status(400).json({
-        error: "No matching LedgerLift account found",
-      });
-    }
-
-    const { data, error } = await supabase.rpc(
-      "fulfill_stripe_credit",
-      {
-        p_user_id: user.id,
-        p_credits: credits,
-        p_event_id: event.id,
-        p_transaction_type: "stripe_payment",
-      }
-    );
-
+    if (!user) return res.status(400).json({ error: "No matching LedgerLift account found" });
+    const { data, error } = await supabase.rpc("fulfill_stripe_credit", {
+      p_user_id: user.id, p_credits: purchase.credits, p_event_id: event.id, p_transaction_type: "stripe_payment",
+    });
     if (error) throw error;
-
+    const emailResult = await sendPurchaseSignInEmail(event.id, user.id, email, purchase.credits, purchase.label);
     return res.status(200).json({
       received: true,
-      creditsAwarded: data ? credits : 0,
+      creditsAwarded: data ? purchase.credits : 0,
       duplicate: data === false,
+      signInEmailSent: emailResult.sent,
+      emailInProgress: emailResult.inProgress,
     });
   } catch (error) {
     console.error("LedgerLift webhook processing failed:", error);
-
-    return res.status(500).json({
-      error: "Payment processing failed",
-    });
+    return res.status(500).json({ error: "Payment processing failed" });
   }
 }
