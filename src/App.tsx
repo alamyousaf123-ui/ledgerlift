@@ -20,6 +20,18 @@ const supabase =
     ? createClient(supabaseUrl, supabaseKey)
     : null;
 
+const paymentLinks = {
+  single: "https://buy.stripe.com/aFaeVd5Lr83th2J3Gg3sI01",
+  ten: "https://buy.stripe.com/bJefZh5LrcjJdQx0u43sI02",
+  thirty: "https://buy.stripe.com/dRmeVd1vb2J99Ah4Kk3sI00",
+};
+
+function paymentLinkForCustomer(link: string, customerEmail: string) {
+  const url = new URL(link);
+  url.searchParams.set("locked_prefilled_email", customerEmail);
+  return url.toString();
+}
+
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
   const [data, setData] = useState<InvoiceData | null>(null);
@@ -34,6 +46,7 @@ export default function App() {
   const [credits, setCredits] = useState<number | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
   const [creditsError, setCreditsError] = useState("");
+  const [balanceRefreshKey, setBalanceRefreshKey] = useState(0);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
 
@@ -114,7 +127,13 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, balanceRefreshKey]);
+
+  useEffect(() => {
+    const handleWindowFocus = () => setBalanceRefreshKey((current) => current + 1);
+    window.addEventListener("focus", handleWindowFocus);
+    return () => window.removeEventListener("focus", handleWindowFocus);
+  }, []);
 
   async function signIn() {
     if (!supabase) {
@@ -275,11 +294,49 @@ export default function App() {
             )}
 
             <button
-              onClick={() => setUser({ ...user })}
+              onClick={() => setBalanceRefreshKey((current) => current + 1)}
               disabled={creditsLoading}
             >
-              Refresh balance
+              {creditsLoading ? "Refreshing..." : "Refresh balance"}
             </button>
+
+            <div className="purchase-section">
+              <h3>Buy conversion credits</h3>
+              <p>One-off payments. No monthly subscription.</p>
+              <div className="credit-pack-list">
+                <a
+                  className="purchase-button"
+                  href={paymentLinkForCustomer(paymentLinks.single, user.email ?? "")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>1 conversion</span>
+                  <strong>£2.99</strong>
+                </a>
+                <a
+                  className="purchase-button"
+                  href={paymentLinkForCustomer(paymentLinks.ten, user.email ?? "")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>10 conversions</span>
+                  <strong>£9.99</strong>
+                </a>
+                <a
+                  className="purchase-button"
+                  href={paymentLinkForCustomer(paymentLinks.thirty, user.email ?? "")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>30 conversions</span>
+                  <strong>£24.99</strong>
+                </a>
+              </div>
+              <p className="purchase-note">
+                Checkout opens securely with your signed-in email prefilled and locked.
+                After Stripe confirms payment, return here and tap Refresh balance.
+              </p>
+            </div>
 
             <button onClick={signOut} disabled={authBusy}>
               {authBusy ? "Signing out..." : "Sign out"}
