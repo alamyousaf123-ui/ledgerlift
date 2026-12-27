@@ -35,6 +35,7 @@ function paymentLinkForCustomer(link: string, customerEmail: string) {
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isInstalled, setIsInstalled] = useState(
     () => window.matchMedia("(display-mode: standalone)").matches
   );
@@ -57,7 +58,10 @@ export default function App() {
   }, []);
 
   async function installLedgerLift() {
-    if (!installPrompt) return;
+    if (!installPrompt) {
+      setShowInstallHelp(true);
+      return;
+    }
     await installPrompt.prompt();
     await installPrompt.userChoice;
     setInstallPrompt(null);
@@ -328,15 +332,23 @@ export default function App() {
       <header className="header">
         <h1>LedgerLift – PDF Invoice to Excel Converter</h1>
         <p>Turn PDF invoices into Excel for your bookkeeping. Preview your first invoice and export it free, with no sign-up or card required.</p>
-        {installPrompt && !isInstalled && (
-          <p>
-            <button onClick={installLedgerLift}>Install LedgerLift on this device</button>
-          </p>
+        {!isInstalled && (
+          <section className="install-section" aria-label="Install LedgerLift">
+            <h2>Use LedgerLift like an app</h2>
+            <p>Add LedgerLift to your phone’s home screen for quick access. It opens from its own icon; an internet connection is still needed for the online service.</p>
+            <p>
+              <button type="button" onClick={installLedgerLift}>
+                Install LedgerLift
+              </button>
+            </p>
+            {showInstallHelp && !installPrompt && (
+              <p className="install-note" role="status">
+                In Android Chrome, tap the three dots (⋮) in the top-right menu, then choose “Install app” or “Add to Home screen” if shown. If neither appears, update Chrome and try again later.
+              </p>
+            )}
+          </section>
         )}
-        {isInstalled && <p className="install-note">LedgerLift is installed on this device.</p>}
-        {!isInstalled && !installPrompt && (
-          <p className="install-note">On Android, open Chrome’s menu (⋮) and choose “Install app” or “Add to Home screen” when available.</p>
-        )}
+        {isInstalled && <p className="install-note" role="status">LedgerLift is installed on this device.</p>}
               <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
       </header>
 
