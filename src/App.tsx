@@ -230,7 +230,7 @@ export default function App() {
   }
 
   async function downloadExcel() {
-    if (!data || !downloadRequestId || downloadBusy) return;
+    if (!data || downloadBusy || (Boolean(user) && !downloadRequestId)) return;
 
     setDownloadBusy(true);
     setError("");
@@ -254,7 +254,7 @@ export default function App() {
         }
         setFreeExportUsed(true);
         setDownloadRequestId(null);
-        setAuthMessage("Your free Excel export is ready. Create an account to buy more one-off conversions.");
+        setAuthMessage("Your free Excel export is ready. To convert another invoice, sign in, choose a one-off credit pack, then select Convert invoice again.");
         return;
       }
 
