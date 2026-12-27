@@ -247,8 +247,9 @@ export default function App() {
       setCreditsError("");
 
       try {
+        const balanceTable = isNativeApp ? "android_credit_balances" : "credit_balances";
         const { data, error } = await supabase
-          .from("credit_balances")
+          .from(balanceTable)
           .select("balance")
           .eq("user_id", user.id)
           .maybeSingle();
@@ -381,10 +382,7 @@ export default function App() {
         throw new Error("Google Play did not return a purchase token. No credits were added.");
       }
 
-      if (purchase.purchaseState !== "1") {
-        throw new Error("The payment is still pending. Credits will be added only after Google confirms it.");
-      }
-
+      // The server verifies the purchase state and account binding directly with Google.
       const response = await fetch(apiUrl("/api/google-play-purchase"), {
         method: "POST",
         headers: {
@@ -501,7 +499,10 @@ export default function App() {
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
 
-      const response = await fetch(apiUrl("/api/consume-credit"), {
+      const consumeEndpoint = isNativeApp
+        ? "/api/consume-android-credit"
+        : "/api/consume-credit";
+      const response = await fetch(apiUrl(consumeEndpoint), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
