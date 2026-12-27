@@ -41,7 +41,7 @@ type GoogleAnalyticsWindow = Window & {
 };
 
 function enableGoogleAnalytics() {
-  const analyticsWindow = window as GoogleAnalyticsWindow & Record<string, unknown>;
+  const analyticsWindow = window as unknown as GoogleAnalyticsWindow & Record<string, unknown>;
   if (analyticsWindow.gtag) {
     analyticsWindow[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = false;
     return;
@@ -62,7 +62,7 @@ function enableGoogleAnalytics() {
 }
 
 function disableGoogleAnalytics() {
-  const analyticsWindow = window as GoogleAnalyticsWindow & Record<string, unknown>;
+  const analyticsWindow = window as unknown as GoogleAnalyticsWindow & Record<string, unknown>;
   analyticsWindow[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = true;
   analyticsWindow.gtag?.("consent", "update", { analytics_storage: "denied" });
 
