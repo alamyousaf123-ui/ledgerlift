@@ -14,34 +14,28 @@ let manifest = await readFile(manifestPath, "utf8");
 
 if (!manifest.includes("android.permission.INTERNET")) {
   manifest = manifest.replace(
-    /<application\\b/,
-    '    <uses-permission android:name="android.permission.INTERNET" />\\n    <application'
+    /<application\b/,
+    '    <uses-permission android:name="android.permission.INTERNET" />\n    <application'
   );
 }
 
 if (!manifest.includes("com.android.vending.BILLING")) {
   manifest = manifest.replace(
-    /<application\\b/,
-    '    <uses-permission android:name="com.android.vending.BILLING" />\\n    <application'
+    /<application\b/,
+    '    <uses-permission android:name="com.android.vending.BILLING" />\n    <application'
   );
 }
 
-const deepLinkFilter = `
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="com.ledgerlift.app" android:host="login-callback" />
-            </intent-filter>`;
+const deepLinkFilter = "\n            <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\" />\n                <category android:name=\"android.intent.category.DEFAULT\" />\n                <category android:name=\"android.intent.category.BROWSABLE\" />\n                <data android:scheme=\"com.ledgerlift.app\" android:host=\"login-callback\" />\n            </intent-filter>";
 
 if (!manifest.includes('android:scheme="com.ledgerlift.app"')) {
-  const activityPattern = /(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)([\\s\\S]*?)(<\\/activity>)/m;
+  const activityPattern = /(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)([\s\S]*?)(<\/activity>)/m;
   if (!activityPattern.test(manifest)) {
     throw new Error("Could not locate MainActivity to register Supabase sign-in links.");
   }
   manifest = manifest.replace(
     activityPattern,
-    (_match, open, body, close) => `${open}${body}${deepLinkFilter}\\n        ${close}`
+    (_match, open, body, close) => open + body + deepLinkFilter + "\n        " + close
   );
 }
 
@@ -54,11 +48,11 @@ const sdkSettings = [
 ];
 
 for (const [name, version] of sdkSettings) {
-  const pattern = new RegExp(`(^\\\\s*${name}\\\\s*=\\\\s*)\\\\d+`, "m");
+  const pattern = new RegExp("(^\\s*" + name + "\\s*=\\s*)\\d+", "m");
   if (!pattern.test(variables)) {
-    throw new Error(`Could not find ${name} in android/variables.gradle.`);
+    throw new Error("Could not find " + name + " in android/variables.gradle.");
   }
-  variables = variables.replace(pattern, `$1${version}`);
+  variables = variables.replace(pattern, "$1" + version);
 }
 
 await writeFile(variablesPath, variables);
