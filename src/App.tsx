@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
 import * as XLSX from "xlsx";
@@ -422,7 +421,13 @@ export default function App() {
         )}
       </section>
 
-      <footer>LedgerLift · Simple document conversion</footer>
+      <footer>
+        LedgerLift · PDF invoice conversion
+        <span aria-hidden="true"> · </span>
+        <a href="/guides/pdf-invoice-to-excel.html">PDF to Excel guide</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoice guide</a>
+      </footer>
     </main>
   );
 }
