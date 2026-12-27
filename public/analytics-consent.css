@@ -1,0 +1,53 @@
+.ledgerlift-cookie-panel {
+  position: fixed;
+  z-index: 99999;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  color: #172033;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, .22);
+  font: 15px/1.5 Arial, sans-serif;
+}
+.ledgerlift-cookie-panel[hidden],
+.ledgerlift-cookie-launcher[hidden] { display: none !important; }
+.ledgerlift-cookie-copy { min-width: 0; }
+.ledgerlift-cookie-copy h2 { margin: 0 0 6px; font-size: 18px; color: #172554; }
+.ledgerlift-cookie-copy p { margin: 0; }
+.ledgerlift-cookie-copy a { color: #174ea6; text-decoration: underline; }
+.ledgerlift-cookie-status { margin-top: 6px !important; color: #9b1c1c; }
+.ledgerlift-cookie-actions { display: flex; flex-shrink: 0; flex-wrap: wrap; gap: 8px; }
+.ledgerlift-cookie-actions button,
+.ledgerlift-cookie-launcher {
+  border: 1px solid #174ea6;
+  border-radius: 8px;
+  padding: 11px 14px;
+  min-height: 44px;
+  font: 600 14px Arial, sans-serif;
+  cursor: pointer;
+}
+.ledgerlift-cookie-accept { background: #174ea6; color: white; }
+.ledgerlift-cookie-reject { background: white; color: #174ea6; }
+.ledgerlift-cookie-launcher {
+  position: fixed;
+  z-index: 99998;
+  right: 14px;
+  bottom: 14px;
+  background: white;
+  color: #174ea6;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, .18);
+}
+@media (max-width: 700px) {
+  .ledgerlift-cookie-panel { left: 8px; right: 8px; bottom: 8px; padding: 16px; display: block; }
+  .ledgerlift-cookie-actions { display: grid; grid-template-columns: 1fr 1fr; margin-top: 14px; }
+  .ledgerlift-cookie-actions button { padding: 10px 8px; font-size: 13px; }
+}
