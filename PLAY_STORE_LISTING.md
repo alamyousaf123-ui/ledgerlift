@@ -3,7 +3,7 @@
 Status: draft for Play Console. Do not publish until the remaining checklist at the end is completed.
 
 ## Store title
-LedgerLift: PDF Invoice to Excel
+LedgerLift PDF to Excel
 
 ## Short description
 Convert PDF invoices into Excel spreadsheets with invoice-field extraction.
