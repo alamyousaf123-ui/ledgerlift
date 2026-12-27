@@ -43,6 +43,15 @@ export default function App() {
   const [email, setEmail] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [authMessage, setAuthMessage] = useState("");
+  const [purchaseNotice] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("purchase") !== "success") return "";
+    const creditsFromLink = Number(params.get("credits") || 0);
+    if (creditsFromLink > 0) {
+      return `Purchase confirmed. ${creditsFromLink} conversion credit${creditsFromLink === 1 ? "" : "s"} have been added to your account. Your balance is shown below.`;
+    }
+    return "Purchase confirmed. Your conversion credits are ready in your LedgerLift account.";
+  });
 
   const [credits, setCredits] = useState<number | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
@@ -371,6 +380,7 @@ export default function App() {
           </div>
         )}
 
+        {purchaseNotice && <p className="success" role="status">{purchaseNotice}</p>}
         {authMessage && <p>{authMessage}</p>}
       </section>
 
