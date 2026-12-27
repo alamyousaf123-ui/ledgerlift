@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "LedgerLift – PDF Invoice to Excel Converter",
+  "short_name": "LedgerLift",
+  "description": "Convert PDF invoices into Excel spreadsheets with LedgerLift.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#f3f6fb",
+  "theme_color": "#172554",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/ledgerlift-icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
