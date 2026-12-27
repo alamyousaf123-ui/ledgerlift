@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Invoice to Excel Demo | See the Fields LedgerLift Extracts</title>
+  <meta name="description" content="See an illustrative PDF invoice to Excel example. LedgerLift extracts invoice number, date, supplier, total and currency for review before spreadsheet download.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ledgerlift-beige.vercel.app/guides/pdf-invoice-conversion-demo.html">
+  <style>
+    body{font:17px/1.65 Arial,sans-serif;color:#172033;background:#f3f6fb;margin:0}
+    main{max-width:820px;margin:32px auto;padding:32px 24px;background:#fff;border-radius:14px}
+    h1,h2,h3{line-height:1.25;color:#172554} h1{font-size:2.1rem}
+    a{color:#174ea6}
+    .cta{display:inline-block;background:#174ea6;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold}
+    .sample{padding:18px;background:#f8faff;border:1px solid #d9e1ef;border-radius:10px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #d9e1ef;padding:10px;text-align:left}
+    th{background:#f3f6fb}
+    .note{background:#fff8e8;padding:14px 18px;border-left:4px solid #d69b24;border-radius:4px}
+    @media(max-width:650px){.grid{grid-template-columns:1fr}main{margin:0;border-radius:0;padding:24px 18px}}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":"PDF Invoice to Excel Demo: See the Fields LedgerLift Extracts","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Organization","name":"LedgerLift"},"publisher":{"@type":"Organization","name":"LedgerLift"},"mainEntityOfPage":"https://ledgerlift-beige.vercel.app/guides/pdf-invoice-conversion-demo.html"}
+  </script>
+</head>
+<body>
+<main>
+  <p><a href="/">LedgerLift home</a></p>
+  <h1>PDF Invoice to Excel: A LedgerLift Demo</h1>
+  <p>See the kind of information LedgerLift is designed to extract from a PDF invoice and place into an Excel spreadsheet. The example below uses fictional sample details so you can understand the output before trying your own document.</p>
+
+  <div class="grid">
+    <section>
+      <h2>Example invoice</h2>
+      <div class="sample">
+        <p><strong>ACME OFFICE SUPPLIES LTD</strong></p>
+        <p>Invoice number: AC-2026-1042</p>
+        <p>Invoice date: 12 December 2026</p>
+        <p>Bill to: Example Business Ltd</p>
+        <hr>
+        <p>Office stationery and supplies</p>
+        <p><strong>Total due: £149.50</strong></p>
+      </div>
+    </section>
+    <section>
+      <h2>Example Excel fields</h2>
+      <table>
+        <thead><tr><th>Column</th><th>Example value</th></tr></thead>
+        <tbody>
+          <tr><td>Invoice number</td><td>AC-2026-1042</td></tr>
+          <tr><td>Invoice date</td><td>12 December 2026</td></tr>
+          <tr><td>Supplier</td><td>ACME OFFICE SUPPLIES LTD</td></tr>
+          <tr><td>Total</td><td>149.50</td></tr>
+          <tr><td>Currency</td><td>£</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <h2>How the conversion works</h2>
+  <ol>
+    <li>Sign in to LedgerLift and select a PDF invoice from your device.</li>
+    <li>Choose Convert invoice to extract the supported fields.</li>
+    <li>Review the invoice number, date, supplier, total and currency against the original PDF.</li>
+    <li>Choose Download Excel file to save the spreadsheet.</li>
+  </ol>
+
+  <h2>What about scanned invoice PDFs?</h2>
+  <p>LedgerLift includes an OCR route for PDFs that contain little or no selectable text. Results from OCR can contain character or number mistakes, especially on faint, skewed or low-resolution scans. Always check the extracted values before using them.</p>
+
+  <p class="note"><strong>Illustrative example only:</strong> The business, invoice reference, date and amount shown on this page are fictional. This is an explanation of the supported output fields, not a recording of a particular customer's conversion or a guarantee that every invoice layout will extract perfectly.</p>
+
+  <p><a class="cta" href="/">Try LedgerLift</a></p>
+  <p>Read more: <a href="/guides/pdf-invoice-to-excel.html">PDF invoice to Excel guide</a> · <a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoice OCR guide</a> · <a href="/guides/invoice-register-excel-from-pdf.html">Invoice register guide</a>.</p>
+</main>
+</body>
+</html>
