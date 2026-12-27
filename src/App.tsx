@@ -14,6 +14,7 @@ type InvoiceData = {
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const purchasesEnabled = import.meta.env.VITE_ENABLE_PURCHASES === "true";
 
 const supabase =
   supabaseUrl && supabaseKey
@@ -300,43 +301,50 @@ export default function App() {
               {creditsLoading ? "Refreshing..." : "Refresh balance"}
             </button>
 
-            <div className="purchase-section">
-              <h3>Buy conversion credits</h3>
-              <p>One-off payments. No monthly subscription.</p>
-              <div className="credit-pack-list">
-                <a
-                  className="purchase-button"
-                  href={paymentLinkForCustomer(paymentLinks.single, user.email ?? "")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>1 conversion</span>
-                  <strong>£2.99</strong>
-                </a>
-                <a
-                  className="purchase-button"
-                  href={paymentLinkForCustomer(paymentLinks.ten, user.email ?? "")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>10 conversions</span>
-                  <strong>£9.99</strong>
-                </a>
-                <a
-                  className="purchase-button"
-                  href={paymentLinkForCustomer(paymentLinks.thirty, user.email ?? "")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <span>30 conversions</span>
-                  <strong>£24.99</strong>
-                </a>
+            {purchasesEnabled ? (
+              <div className="purchase-section">
+                <h3>Buy conversion credits</h3>
+                <p>One-off payments. No monthly subscription.</p>
+                <div className="credit-pack-list">
+                  <a
+                    className="purchase-button"
+                    href={paymentLinkForCustomer(paymentLinks.single, user.email ?? "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>1 conversion</span>
+                    <strong>£2.99</strong>
+                  </a>
+                  <a
+                    className="purchase-button"
+                    href={paymentLinkForCustomer(paymentLinks.ten, user.email ?? "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>10 conversions</span>
+                    <strong>£9.99</strong>
+                  </a>
+                  <a
+                    className="purchase-button"
+                    href={paymentLinkForCustomer(paymentLinks.thirty, user.email ?? "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>30 conversions</span>
+                    <strong>£24.99</strong>
+                  </a>
+                </div>
+                <p className="purchase-note">
+                  Checkout opens securely with your signed-in email prefilled and locked.
+                  After Stripe confirms payment, return here and tap Refresh balance.
+                </p>
               </div>
-              <p className="purchase-note">
-                Checkout opens securely with your signed-in email prefilled and locked.
-                After Stripe confirms payment, return here and tap Refresh balance.
-              </p>
-            </div>
+            ) : (
+              <div className="purchase-section">
+                <h3>Credit packages</h3>
+                <p>Online purchases will be enabled once payment fulfilment has passed its final checks.</p>
+              </div>
+            )}
 
             <button onClick={signOut} disabled={authBusy}>
               {authBusy ? "Signing out..." : "Sign out"}
