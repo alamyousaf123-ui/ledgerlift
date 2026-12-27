@@ -77,11 +77,7 @@ export default function App() {
   const [purchaseNotice] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("purchase") !== "success") return "";
-    const creditsFromLink = Number(params.get("credits") || 0);
-    if (creditsFromLink > 0) {
-      return `Purchase confirmed. ${creditsFromLink} conversion credit${creditsFromLink === 1 ? "" : "s"} have been added to your account. Your balance is shown below.`;
-    }
-    return "Purchase confirmed. Your conversion credits are ready in your LedgerLift account.";
+    return "We've received your return from checkout. Your account balance below is the source of truth for any credits added. If it has not updated yet, tap Refresh balance in a moment.";
   });
 
   const [credits, setCredits] = useState<number | null>(null);
