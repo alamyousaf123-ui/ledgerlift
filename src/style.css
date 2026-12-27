@@ -126,3 +126,35 @@ footer {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.field-label {
+  display: block;
+  margin-top: 14px;
+  margin-bottom: 7px;
+  color: #26354d;
+  font-weight: 600;
+}
+
+.seo-panel {
+  margin-top: 20px;
+  line-height: 1.65;
+}
+
+.seo-panel h3 {
+  color: #172554;
+  margin-top: 22px;
+}
+
+.seo-panel li {
+  margin-bottom: 7px;
+}
+
+.seo-panel a,
+footer a {
+  color: #174ea6;
+  text-underline-offset: 3px;
+}
+
+footer {
+  color: #566176;
+}
