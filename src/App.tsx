@@ -58,6 +58,13 @@ export default function App() {
   const [balanceRefreshKey, setBalanceRefreshKey] = useState(0);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
+  const [freeExportUsed, setFreeExportUsed] = useState(() => {
+    try {
+      return localStorage.getItem("ledgerlift_free_export_used_v1") === "true";
+    } catch {
+      return true;
+    }
+  });
 
   useEffect(() => {
     if (!supabase) return;
@@ -206,14 +213,6 @@ export default function App() {
 
   async function convert() {
     if (!file) return;
-    if (!user) {
-      setError("Please sign in before converting an invoice.");
-      return;
-    }
-    if (credits === null || credits < 1) {
-      setError("You need at least one credit to download an Excel file.");
-      return;
-    }
 
     setLoading(true);
     setError("");
@@ -231,20 +230,45 @@ export default function App() {
   }
 
   async function downloadExcel() {
-    if (!data || !supabase || !user || !downloadRequestId || downloadBusy) return;
+    if (!data || !downloadRequestId || downloadBusy) return;
 
     setDownloadBusy(true);
     setError("");
 
     try {
+      const worksheet = XLSX.utils.json_to_sheet([data]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
+
+      // Give each browser one free export before asking the visitor to create an account.
+      if (!user) {
+        if (freeExportUsed) {
+          throw new Error("Your free invoice export on this browser has been used. Sign in above and choose a one-off credit pack for more conversions.");
+        }
+
+        XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+        try {
+          localStorage.setItem("ledgerlift_free_export_used_v1", "true");
+        } catch {
+          // Keep the free trial blocked for this page session if browser storage is unavailable.
+        }
+        setFreeExportUsed(true);
+        setDownloadRequestId(null);
+        setAuthMessage("Your free Excel export is ready. Create an account to buy more one-off conversions.");
+        return;
+      }
+
+      if (!supabase) {
+        throw new Error("Customer accounts are temporarily unavailable. Please try again later.");
+      }
+      if (credits === null || credits < 1) {
+        throw new Error("You need a conversion credit to download another Excel file. Choose a one-off credit pack above.");
+      }
+
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !sessionData.session?.access_token) {
         throw new Error("Your login session has expired. Please sign in again.");
       }
-
-      const worksheet = XLSX.utils.json_to_sheet([data]);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
 
       const response = await fetch("/api/consume-credit", {
         method: "POST",
@@ -275,8 +299,53 @@ export default function App() {
     <main className="app">
       <header className="header">
         <h1>LedgerLift</h1>
-        <p>Convert PDF invoices into Excel spreadsheets for small businesses, sole traders and bookkeepers.</p>
+        <p>Turn PDF invoices into Excel for your bookkeeping. Preview your first invoice and export it free, with no sign-up or card required.</p>
+              <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
       </header>
+
+      <section className="panel" id="invoice-tool">
+        <h2>PDF to Excel</h2>
+        <p>Choose a PDF invoice to preview the invoice number, date, supplier, total and currency. Your first Excel export is free on this browser. No sign-up or payment card needed.</p>
+        <p className="purchase-note">
+          Your PDF is processed in your browser rather than uploaded to LedgerLift.
+          Review the extracted fields against your original invoice before downloading.
+        </p>
+
+        <label className="field-label" htmlFor="invoice-pdf">Choose a PDF invoice</label>
+        <input
+          id="invoice-pdf"
+          type="file"
+          accept="application/pdf,.pdf"
+          onChange={(event) => {
+            setFile(event.target.files?.[0] || null);
+            setData(null);
+            setDownloadRequestId(null);
+            setError("");
+          }}
+        />
+
+        {file && <p>Selected: {file.name}</p>}
+
+        <button onClick={convert} disabled={!file || loading}>
+          {loading ? "Converting..." : "Convert invoice"}
+        </button>
+
+        {error && <p className="error">{error}</p>}
+
+        {data && (
+          <div className="results">
+            <h2>Extracted invoice details</h2>
+            <p>Invoice number: {data.invoiceNumber}</p>
+            <p>Date: {data.invoiceDate}</p>
+            <p>Supplier: {data.supplier}</p>
+            <p>Total: {data.currency} {data.total}</p>
+
+            <button onClick={downloadExcel} disabled={downloadBusy || (Boolean(user) && (creditsLoading || (credits ?? 0) < 1 || !downloadRequestId))}>
+              Download Excel file
+            </button>
+          </div>
+        )}
+      </section>
 
       <section className="panel">
         <h2>Customer account</h2>
@@ -410,59 +479,15 @@ export default function App() {
         {authMessage && <p>{authMessage}</p>}
       </section>
 
-      <section className="panel">
-        <h2>PDF to Excel</h2>
-        <p>Choose a PDF invoice to extract its details.</p>
-        <p className="purchase-note">
-          Your PDF is processed in your browser rather than uploaded to LedgerLift.
-          Review the extracted fields against your original invoice before downloading.
-        </p>
-
-        <label className="field-label" htmlFor="invoice-pdf">Choose a PDF invoice</label>
-        <input
-          id="invoice-pdf"
-          type="file"
-          accept="application/pdf,.pdf"
-          onChange={(event) => {
-            setFile(event.target.files?.[0] || null);
-            setData(null);
-            setDownloadRequestId(null);
-            setError("");
-          }}
-        />
-
-        {file && <p>Selected: {file.name}</p>}
-
-        <button onClick={convert} disabled={!file || loading || !user || creditsLoading || (credits ?? 0) < 1}>
-          {loading ? "Converting..." : "Convert invoice"}
-        </button>
-
-        {error && <p className="error">{error}</p>}
-
-        {data && (
-          <div className="results">
-            <h2>Extracted invoice details</h2>
-            <p>Invoice number: {data.invoiceNumber}</p>
-            <p>Date: {data.invoiceDate}</p>
-            <p>Supplier: {data.supplier}</p>
-            <p>Total: {data.currency} {data.total}</p>
-
-            <button onClick={downloadExcel} disabled={downloadBusy || creditsLoading || (credits ?? 0) < 1 || !downloadRequestId}>
-              Download Excel file
-            </button>
-          </div>
-        )}
-      </section>
-
       <section className="panel seo-panel" aria-labelledby="invoice-converter-guide">
         <h2 id="invoice-converter-guide">Convert PDF invoices into Excel without manual retyping</h2>
         <p>LedgerLift is a PDF invoice to Excel converter designed to help small businesses, sole traders and bookkeepers turn invoice documents into spreadsheet rows. It extracts five key fields: invoice number, invoice date, supplier, total and currency.</p>
         <h3>How the PDF invoice converter works</h3>
         <ol>
-          <li>Sign in to your LedgerLift account.</li>
-          <li>Choose a PDF invoice from your device.</li>
-          <li>Start the conversion and review the extracted details.</li>
-          <li>Download the Excel spreadsheet when the information looks right.</li>
+          <li>Choose a PDF invoice from your device — no sign-up is needed for your first try.</li>
+          <li>Preview the extracted invoice number, date, supplier, total and currency.</li>
+          <li>Download your first Excel file free on this browser.</li>
+          <li>Create an account and choose a one-off credit pack for further downloads.</li>
         </ol>
         <h3>Can LedgerLift read scanned invoice PDFs?</h3>
         <p>LedgerLift includes an OCR option for PDFs with little or no selectable text. OCR can misread faint scans, small print or similar characters, so always compare the invoice number, date and total with the original document.</p>
