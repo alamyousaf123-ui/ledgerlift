@@ -275,7 +275,7 @@ export default function App() {
     <main className="app">
       <header className="header">
         <h1>LedgerLift</h1>
-        <p>Turn your invoices into Excel spreadsheets.</p>
+        <p>Convert PDF invoices into Excel spreadsheets for small businesses, sole traders and bookkeepers.</p>
       </header>
 
       <section className="panel">
@@ -362,7 +362,9 @@ export default function App() {
           <div>
             <p>Sign in with your email to access your customer account.</p>
 
+            <label className="field-label" htmlFor="customer-email">Email address</label>
             <input
+              id="customer-email"
               type="email"
               value={email}
               placeholder="Enter your email address"
@@ -387,7 +389,9 @@ export default function App() {
         <h2>PDF to Excel</h2>
         <p>Choose a PDF invoice to extract its details.</p>
 
+        <label className="field-label" htmlFor="invoice-pdf">Choose a PDF invoice</label>
         <input
+          id="invoice-pdf"
           type="file"
           accept="application/pdf,.pdf"
           onChange={(event) => {
@@ -419,6 +423,27 @@ export default function App() {
             </button>
           </div>
         )}
+      </section>
+
+      <section className="panel seo-panel" aria-labelledby="invoice-converter-guide">
+        <h2 id="invoice-converter-guide">Convert PDF invoices into Excel without manual retyping</h2>
+        <p>LedgerLift is a PDF invoice to Excel converter designed to help small businesses, sole traders and bookkeepers turn invoice documents into spreadsheet rows. It extracts five key fields: invoice number, invoice date, supplier, total and currency.</p>
+        <h3>How the PDF invoice converter works</h3>
+        <ol>
+          <li>Sign in to your LedgerLift account.</li>
+          <li>Choose a PDF invoice from your device.</li>
+          <li>Start the conversion and review the extracted details.</li>
+          <li>Download the Excel spreadsheet when the information looks right.</li>
+        </ol>
+        <h3>Can LedgerLift read scanned invoice PDFs?</h3>
+        <p>LedgerLift includes an OCR option for PDFs with little or no selectable text. OCR can misread faint scans, small print or similar characters, so always compare the invoice number, date and total with the original document.</p>
+        <h3>Useful invoice conversion guides</h3>
+        <ul>
+          <li><a href="/guides/pdf-invoice-to-excel.html">How to convert a PDF invoice to Excel</a></li>
+          <li><a href="/guides/scanned-invoice-pdf-to-excel.html">How OCR works with scanned invoice PDFs</a></li>
+          <li><a href="/guides/invoice-register-excel-from-pdf.html">How to build an invoice register in Excel from PDF invoices</a></li>
+        </ul>
+        <p className="purchase-note">Invoice layouts vary and extraction is not guaranteed to be perfect. Review every field before using the spreadsheet in your bookkeeping process. LedgerLift is a document-conversion tool, not accounting or tax advice.</p>
       </section>
 
       <footer>
