@@ -19,7 +19,7 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const purchasesEnabled = import.meta.env.VITE_ENABLE_PURCHASES === "true";
 const isNativeApp = Capacitor.isNativePlatform();
 const playBillingEnabled = isNativeApp && import.meta.env.VITE_ENABLE_GOOGLE_PLAY_BILLING === "true";
-const apiOrigin = isNativeApp ? "https://ledgerlift-beige.vercel.app" : "";
+const apiOrigin = isNativeApp ? "https://ledgerlift-git-playstore-android-prep-ledger-lift1.vercel.app" : "";
 
 const playCreditProducts = [
   { productIdentifier: "ledgerlift_single_conversion", label: "1 conversion", credits: 1 },
