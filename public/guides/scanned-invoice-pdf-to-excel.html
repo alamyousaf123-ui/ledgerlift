@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scanned Invoice PDF to Excel: OCR Explained | LedgerLift</title>
+  <meta name="description" content="Find out how OCR helps convert scanned invoice PDFs into Excel, why recognition errors happen, and what to check before using extracted invoice details.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ledgerlift-beige.vercel.app/guides/scanned-invoice-pdf-to-excel.html">
+  <style>
+    body{font:17px/1.7 Arial,sans-serif;color:#172033;background:#f3f6fb;margin:0}
+    main{max-width:780px;margin:32px auto;padding:32px 24px;background:#fff;border-radius:14px}
+    h1,h2{line-height:1.25;color:#172554} h1{font-size:2.1rem}
+    a{color:#174ea6} .cta{display:inline-block;background:#174ea6;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold}
+    .note{background:#f3f6fb;padding:14px 18px;border-left:4px solid #174ea6}
+  </style>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Article","headline":"Scanned Invoice PDF to Excel: How OCR Works","datePublished":"2026-12-27","dateModified":"2026-12-27","author":{"@type":"Organization","name":"LedgerLift"},"publisher":{"@type":"Organization","name":"LedgerLift"},"mainEntityOfPage":"https://ledgerlift-beige.vercel.app/guides/scanned-invoice-pdf-to-excel.html"}
+  </script>
+</head>
+<body>
+<main>
+  <p><a href="/">LedgerLift home</a></p>
+  <h1>Scanned Invoice PDF to Excel: How OCR Works</h1>
+  <p>A scanned invoice PDF is often just an image of a paper document. You may be able to open it and read it on screen, but you cannot always select or copy the words. That is why a standard text extractor may return little or no useful information from a scanned invoice.</p>
+
+  <h2>What is OCR?</h2>
+  <p>Optical character recognition (OCR) analyses the shapes in an image and attempts to identify letters, numbers and words. For invoice conversion, OCR can help read details such as an invoice reference, issue date, supplier name and total amount from a scanned page.</p>
+  <p>OCR is a recognition process, not a guarantee. Its output depends on the quality and layout of the source document.</p>
+
+  <h2>Why can OCR get invoice details wrong?</h2>
+  <ul>
+    <li><strong>Low resolution:</strong> small text may blur together.</li>
+    <li><strong>Skewed pages:</strong> a page scanned at an angle can be harder to interpret.</li>
+    <li><strong>Faint printing:</strong> pale ink, shadows or poor contrast can hide characters.</li>
+    <li><strong>Similar characters:</strong> OCR may confuse 0 and O, 1 and I, or punctuation in invoice references.</li>
+    <li><strong>Unusual layouts:</strong> totals, dates and supplier details may appear in different places on different invoices.</li>
+  </ul>
+
+  <h2>How to prepare a scanned invoice</h2>
+  <ol>
+    <li>Start with the clearest copy available.</li>
+    <li>Make sure the whole page is visible and not cut off.</li>
+    <li>Avoid screenshots of a screen when the original PDF is available.</li>
+    <li>Check that the document is the correct way up and that the text is legible.</li>
+    <li>After conversion, compare every extracted field with the original.</li>
+  </ol>
+
+  <h2>What should you check in the Excel output?</h2>
+  <p>At minimum, verify the invoice number, invoice date, supplier, total and currency. Amounts deserve particular attention: a missed decimal point or an OCR confusion between two digits can change the value. Also check that the invoice date has not been confused with the due date.</p>
+
+  <h2>Using LedgerLift for scanned invoices</h2>
+  <p>LedgerLift extracts key invoice details from PDFs and includes an OCR path for documents with very little selectable text. Its Excel output contains invoice number, invoice date, supplier, total and currency. The conversion happens in the browser, and you can review the extracted values before downloading.</p>
+  <p>Not every scan or invoice layout will produce a perfect result. If a field is missing or incorrect, do not rely on it without checking the source document.</p>
+  <p class="note"><strong>Record-keeping reminder:</strong> Keep the original invoice and follow your normal business record-retention process. A spreadsheet export does not replace the source document.</p>
+  <p><a class="cta" href="/">Open LedgerLift</a></p>
+  <p>For the full walkthrough, read <a href="/guides/pdf-invoice-to-excel.html">how to convert a PDF invoice to Excel</a>.</p>
+</main>
+</body>
+</html>
