@@ -34,6 +34,34 @@ function paymentLinkForCustomer(link: string, customerEmail: string) {
 
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
+  const [installPrompt, setInstallPrompt] = useState<any>(null);
+  const [isInstalled, setIsInstalled] = useState(
+    () => window.matchMedia("(display-mode: standalone)").matches
+  );
+
+  useEffect(() => {
+    const handleInstallAvailable = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const handleInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+    };
+    window.addEventListener("beforeinstallprompt", handleInstallAvailable);
+    window.addEventListener("appinstalled", handleInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleInstallAvailable);
+      window.removeEventListener("appinstalled", handleInstalled);
+    };
+  }, []);
+
+  async function installLedgerLift() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  }
   const [data, setData] = useState<InvoiceData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -300,6 +328,15 @@ export default function App() {
       <header className="header">
         <h1>LedgerLift – PDF Invoice to Excel Converter</h1>
         <p>Turn PDF invoices into Excel for your bookkeeping. Preview your first invoice and export it free, with no sign-up or card required.</p>
+        {installPrompt && !isInstalled && (
+          <p>
+            <button onClick={installLedgerLift}>Install LedgerLift on this device</button>
+          </p>
+        )}
+        {isInstalled && <p className="install-note">LedgerLift is installed on this device.</p>}
+        {!isInstalled && !installPrompt && (
+          <p className="install-note">On Android, open Chrome’s menu (⋮) and choose “Install app” or “Add to Home screen” when available.</p>
+        )}
               <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
       </header>
 
