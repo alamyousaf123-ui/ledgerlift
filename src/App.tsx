@@ -14,11 +14,24 @@ type InvoiceData = {
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const purchasesEnabled = import.meta.env.VITE_ENABLE_PURCHASES === "true";
 
 const supabase =
   supabaseUrl && supabaseKey
     ? createClient(supabaseUrl, supabaseKey)
     : null;
+
+const paymentLinks = {
+  single: "https://buy.stripe.com/aFaeVd5Lr83th2J3Gg3sI01",
+  ten: "https://buy.stripe.com/bJefZh5LrcjJdQx0u43sI02",
+  thirty: "https://buy.stripe.com/dRmeVd1vb2J99Ah4Kk3sI00",
+};
+
+function paymentLinkForCustomer(link: string, customerEmail: string) {
+  const url = new URL(link);
+  url.searchParams.set("locked_prefilled_email", customerEmail);
+  return url.toString();
+}
 
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
@@ -34,6 +47,9 @@ export default function App() {
   const [credits, setCredits] = useState<number | null>(null);
   const [creditsLoading, setCreditsLoading] = useState(false);
   const [creditsError, setCreditsError] = useState("");
+  const [balanceRefreshKey, setBalanceRefreshKey] = useState(0);
+  const [downloadBusy, setDownloadBusy] = useState(false);
+  const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!supabase) return;
@@ -112,7 +128,13 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, [user, balanceRefreshKey]);
+
+  useEffect(() => {
+    const handleWindowFocus = () => setBalanceRefreshKey((current) => current + 1);
+    window.addEventListener("focus", handleWindowFocus);
+    return () => window.removeEventListener("focus", handleWindowFocus);
+  }, []);
 
   async function signIn() {
     if (!supabase) {
@@ -176,6 +198,14 @@ export default function App() {
 
   async function convert() {
     if (!file) return;
+    if (!user) {
+      setError("Please sign in before converting an invoice.");
+      return;
+    }
+    if (credits === null || credits < 1) {
+      setError("You need at least one credit to download an Excel file.");
+      return;
+    }
 
     setLoading(true);
     setError("");
@@ -184,6 +214,7 @@ export default function App() {
     try {
       const result = await extractInvoice(file);
       setData(result);
+      setDownloadRequestId(crypto.randomUUID());
     } catch {
       setError("We couldn't read this PDF. Please try another invoice.");
     } finally {
@@ -191,14 +222,45 @@ export default function App() {
     }
   }
 
-  function downloadExcel() {
-    if (!data) return;
+  async function downloadExcel() {
+    if (!data || !supabase || !user || !downloadRequestId || downloadBusy) return;
 
-    const worksheet = XLSX.utils.json_to_sheet([data]);
-    const workbook = XLSX.utils.book_new();
+    setDownloadBusy(true);
+    setError("");
 
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
-    XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+    try {
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !sessionData.session?.access_token) {
+        throw new Error("Your login session has expired. Please sign in again.");
+      }
+
+      const worksheet = XLSX.utils.json_to_sheet([data]);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
+
+      const response = await fetch("/api/consume-credit", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${sessionData.session.access_token}`,
+        },
+        body: JSON.stringify({ requestId: downloadRequestId }),
+      });
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        if (typeof result.balance === "number") setCredits(result.balance);
+        throw new Error(result.error || "We couldn't use your credit. Please try again.");
+      }
+
+      setCredits(Number(result.balance));
+      XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+      setDownloadRequestId(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The Excel file could not be downloaded.");
+    } finally {
+      setDownloadBusy(false);
+    }
   }
 
   return (
@@ -233,11 +295,56 @@ export default function App() {
             )}
 
             <button
-              onClick={() => setUser({ ...user })}
+              onClick={() => setBalanceRefreshKey((current) => current + 1)}
               disabled={creditsLoading}
             >
-              Refresh balance
+              {creditsLoading ? "Refreshing..." : "Refresh balance"}
             </button>
+
+            {purchasesEnabled ? (
+              <div className="purchase-section">
+                <h3>Buy conversion credits</h3>
+                <p>One-off payments. No monthly subscription.</p>
+                <div className="credit-pack-list">
+                  <a
+                    className="purchase-button"
+                    href={paymentLinkForCustomer(paymentLinks.single, user.email ?? "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>1 conversion</span>
+                    <strong>£2.99</strong>
+                  </a>
+                  <a
+                    className="purchase-button"
+                    href={paymentLinkForCustomer(paymentLinks.ten, user.email ?? "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>10 conversions</span>
+                    <strong>£9.99</strong>
+                  </a>
+                  <a
+                    className="purchase-button"
+                    href={paymentLinkForCustomer(paymentLinks.thirty, user.email ?? "")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>30 conversions</span>
+                    <strong>£24.99</strong>
+                  </a>
+                </div>
+                <p className="purchase-note">
+                  Checkout opens securely with your signed-in email prefilled and locked.
+                  After Stripe confirms payment, return here and tap Refresh balance.
+                </p>
+              </div>
+            ) : (
+              <div className="purchase-section">
+                <h3>Credit packages</h3>
+                <p>Online purchases will be enabled once payment fulfilment has passed its final checks.</p>
+              </div>
+            )}
 
             <button onClick={signOut} disabled={authBusy}>
               {authBusy ? "Signing out..." : "Sign out"}
@@ -277,13 +384,14 @@ export default function App() {
           onChange={(event) => {
             setFile(event.target.files?.[0] || null);
             setData(null);
+            setDownloadRequestId(null);
             setError("");
           }}
         />
 
         {file && <p>Selected: {file.name}</p>}
 
-        <button onClick={convert} disabled={!file || loading}>
+        <button onClick={convert} disabled={!file || loading || !user || creditsLoading || (credits ?? 0) < 1}>
           {loading ? "Converting..." : "Convert invoice"}
         </button>
 
@@ -297,7 +405,7 @@ export default function App() {
             <p>Supplier: {data.supplier}</p>
             <p>Total: {data.currency} {data.total}</p>
 
-            <button onClick={downloadExcel}>
+            <button onClick={downloadExcel} disabled={downloadBusy || creditsLoading || (credits ?? 0) < 1 || !downloadRequestId}>
               Download Excel file
             </button>
           </div>
