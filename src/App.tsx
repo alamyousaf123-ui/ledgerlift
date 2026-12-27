@@ -130,6 +130,7 @@ export default function App() {
   useEffect(() => {
     if (!supabase || !isNativeApp) return;
 
+    const supabaseClient = supabase;
     let disposed = false;
     let listener: { remove: () => Promise<void> } | undefined;
 
@@ -146,7 +147,7 @@ export default function App() {
 
         const authCode = deepLink.searchParams.get("code");
         if (authCode) {
-          const { error } = await supabase.auth.exchangeCodeForSession(authCode);
+          const { error } = await supabaseClient.auth.exchangeCodeForSession(authCode);
           if (error) throw error;
           return;
         }
@@ -155,7 +156,7 @@ export default function App() {
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
         if (accessToken && refreshToken) {
-          const { error } = await supabase.auth.setSession({
+          const { error } = await supabaseClient.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
           });
@@ -178,8 +179,8 @@ export default function App() {
       setAuthMessage(err instanceof Error ? err.message : "Deep-link sign-in is unavailable.");
     });
 
-    CapacitorApp.getLaunchUrl().then(({ url }) => {
-      if (url) void handleAppUrl(url);
+    CapacitorApp.getLaunchUrl().then((launch) => {
+      if (launch?.url) void handleAppUrl(launch.url);
     }).catch(() => undefined);
 
     return () => {
