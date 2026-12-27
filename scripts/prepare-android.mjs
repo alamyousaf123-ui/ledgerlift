@@ -43,7 +43,7 @@ await writeFile(manifestPath, manifest);
 
 let variables = await readFile(variablesPath, "utf8");
 const sdkSettings = [
-  ["compileSdkVersion", 37],
+  ["compileSdkVersion", 36],
   ["targetSdkVersion", 36],
 ];
 
@@ -57,4 +57,4 @@ for (const [name, version] of sdkSettings) {
 
 await writeFile(variablesPath, variables);
 
-console.log("LedgerLift configured with compile SDK 37, Play target SDK 36, billing permission and sign-in links.");
+console.log("LedgerLift configured with stable Android API 36, Play target SDK 36, billing permission and sign-in links.");
