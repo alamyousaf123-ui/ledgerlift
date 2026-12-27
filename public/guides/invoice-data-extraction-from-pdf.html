@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice Data Extraction from PDF | LedgerLift</title>
+  <meta name="description" content="Learn how invoice data extraction from PDF works and how LedgerLift exports five key invoice fields to Excel.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://ledgerlift-beige.vercel.app/guides/invoice-data-extraction-from-pdf.html">
+  <style>
+    body{font:17px/1.7 Arial,sans-serif;color:#172033;background:#f3f6fb;margin:0}
+    main{max-width:780px;margin:32px auto;padding:32px 24px;background:#fff;border-radius:14px}
+    h1,h2{line-height:1.25;color:#172554} h1{font-size:2.1rem}
+    a{color:#174ea6} .cta{display:inline-block;background:#174ea6;color:#fff;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold}
+    .note{background:#f3f6fb;padding:14px 18px;border-left:4px solid #174ea6;border-radius:6px}
+    table{border-collapse:collapse;width:100%;margin:18px 0}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid #e1e7f0}
+    th{background:#f7faff}
+    footer{margin-top:32px;font-size:14px;color:#586579}
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="/">LedgerLift</a> / Invoice data extraction</p>
+  <h1>Invoice data extraction from PDF: fields, checks and Excel export</h1>
+  <p>Invoice data extraction means taking useful details from an invoice document and putting them into structured fields. When an invoice arrives as a PDF, extracting those details can save you from retyping them into a spreadsheet.</p>
+  <p>LedgerLift is a browser-based PDF invoice converter for UK sole traders, small businesses, freelancers and bookkeepers. It reads five basic invoice fields and lets you review them before downloading an Excel spreadsheet.</p>
+
+  <h2>Which invoice details can be extracted?</h2>
+  <p>LedgerLift currently focuses on five fields that help create a simple invoice register:</p>
+  <table>
+    <thead><tr><th>Field</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td>Invoice number</td><td>The supplier's invoice reference.</td></tr>
+      <tr><td>Invoice date</td><td>The date shown on the invoice.</td></tr>
+      <tr><td>Supplier</td><td>The business or person issuing the invoice.</td></tr>
+      <tr><td>Total</td><td>The invoice total identified by the extractor.</td></tr>
+      <tr><td>Currency</td><td>The currency symbol or code detected in the document.</td></tr>
+    </tbody>
+  </table>
+  <p>The output is intended for a straightforward spreadsheet register. LedgerLift does not currently extract every product or service line, create a VAT breakdown, or automatically post information into accounting software.</p>
+
+  <h2>How PDF invoice data extraction works</h2>
+  <ol>
+    <li><strong>Select the PDF.</strong> Choose an invoice file from your device.</li>
+    <li><strong>Read the document.</strong> The browser reads selectable PDF text where it is available.</li>
+    <li><strong>Use OCR when needed.</strong> If the PDF contains a scanned image with little selectable text, optical character recognition (OCR) is used to read the page image.</li>
+    <li><strong>Review the fields.</strong> Compare the extracted invoice number, date, supplier, total and currency with the original document.</li>
+    <li><strong>Download Excel.</strong> When the fields look right, download the spreadsheet and keep the original invoice with your records.</li>
+  </ol>
+  <p>Because LedgerLift runs the conversion in your browser, the PDF is processed on your device rather than uploaded to LedgerLift for extraction.</p>
+
+  <h2>Can scanned invoices be read?</h2>
+  <p>A scanned invoice PDF is often just a picture of a page. Ordinary text extraction cannot reliably read text that exists only inside an image. OCR analyses the page image and attempts to recognise the characters.</p>
+  <p>OCR can confuse similar characters, especially in faint scans, small print, unusual fonts or tightly spaced figures. Check invoice references, dates and totals against the original PDF before using the spreadsheet.</p>
+  <p>Read the <a href="/guides/scanned-invoice-pdf-to-excel.html">scanned invoice and OCR guide</a> for more detail.</p>
+
+  <h2>What should you check before using the spreadsheet?</h2>
+  <ul>
+    <li>Confirm that the invoice number matches the source document.</li>
+    <li>Check the date format and make sure the correct date was captured.</li>
+    <li>Make sure the supplier name has not been confused with the customer's name.</li>
+    <li>Compare the extracted total and currency with the invoice.</li>
+    <li>Keep the original invoice and follow your normal bookkeeping checks.</li>
+  </ul>
+  <p class="note"><strong>Important:</strong> Invoice layouts vary and extraction is not guaranteed to be perfect. LedgerLift is a document-conversion tool, not accounting or tax advice. Always check extracted details before relying on them.</p>
+
+  <h2>Try PDF invoice data extraction with LedgerLift</h2>
+  <p>LedgerLift offers one-off conversion credits rather than a monthly subscription. A single conversion is £2.99, with packs of 10 for £9.99 and 30 for £24.99.</p>
+  <p><a class="cta" href="/">Open LedgerLift</a></p>
+  <p>For the full process, see <a href="/guides/pdf-invoice-to-excel.html">how to convert a PDF invoice to Excel</a> or the <a href="/guides/invoice-register-excel-from-pdf.html">invoice register guide</a>.</p>
+
+  <footer>LedgerLift · PDF invoice conversion</footer>
+</main>
+</body>
+</html>
