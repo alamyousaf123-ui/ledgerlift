@@ -442,6 +442,7 @@ export default function App() {
           <li><a href="/guides/pdf-invoice-to-excel.html">How to convert a PDF invoice to Excel</a></li>
           <li><a href="/guides/scanned-invoice-pdf-to-excel.html">How OCR works with scanned invoice PDFs</a></li>
           <li><a href="/guides/invoice-register-excel-from-pdf.html">How to build an invoice register in Excel from PDF invoices</a></li>
+          <li><a href="/guides/pdf-invoice-conversion-demo.html">See an illustrative PDF invoice to Excel demo</a></li>
         </ul>
         <p className="purchase-note">Invoice layouts vary and extraction is not guaranteed to be perfect. Review every field before using the spreadsheet in your bookkeeping process. LedgerLift is a document-conversion tool, not accounting or tax advice.</p>
       </section>
@@ -454,6 +455,8 @@ export default function App() {
         <a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoice guide</a>
         <span aria-hidden="true"> · </span>
         <a href="/guides/invoice-register-excel-from-pdf.html">Invoice register guide</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/guides/pdf-invoice-conversion-demo.html">Conversion demo</a>
       </footer>
     </main>
   );
