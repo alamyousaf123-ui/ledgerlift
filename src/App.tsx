@@ -469,6 +469,7 @@ export default function App() {
         <h3>Useful invoice conversion guides</h3>
         <ul>
           <li><a href="/guides/pdf-invoice-to-excel.html">How to convert a PDF invoice to Excel</a></li>
+          <li><a href="/guides/invoice-data-extraction-from-pdf.html">Invoice data extraction from PDF</a></li>
           <li><a href="/guides/scanned-invoice-pdf-to-excel.html">How OCR works with scanned invoice PDFs</a></li>
           <li><a href="/guides/invoice-register-excel-from-pdf.html">How to build an invoice register in Excel from PDF invoices</a></li>
           <li><a href="/guides/pdf-invoice-conversion-demo.html">See an illustrative PDF invoice to Excel demo</a></li>
