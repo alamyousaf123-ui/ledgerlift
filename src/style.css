@@ -79,3 +79,50 @@ footer {
   margin-top: 30px;
   font-size: 13px;
 }
+
+
+.purchase-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e5eaf2;
+}
+
+.purchase-section h3 {
+  margin-bottom: 6px;
+}
+
+.credit-pack-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.purchase-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 15px;
+  color: #174ea6;
+  text-decoration: none;
+  border: 1px solid #cbd8ec;
+  border-radius: 9px;
+  background: #f7faff;
+  font-size: 15px;
+}
+
+.purchase-button:hover {
+  background: #edf4ff;
+  border-color: #174ea6;
+}
+
+.purchase-button strong {
+  white-space: nowrap;
+}
+
+.purchase-note {
+  color: #586579;
+  font-size: 13px;
+  line-height: 1.5;
+}
