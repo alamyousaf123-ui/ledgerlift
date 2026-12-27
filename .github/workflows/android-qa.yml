@@ -27,7 +27,7 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Android API 37 compile SDK and stable API 36 target
+      - name: Install Android API 37 preview compile SDK and stable API 36 target
         shell: bash
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
@@ -37,7 +37,8 @@ jobs:
             exit 1
           fi
           yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+          "$SDKMANAGER" --channel=3 "platforms;android-37"
+          "$SDKMANAGER" "platform-tools" "build-tools;36.0.0"
 
       - name: Install web and Capacitor dependencies
         run: npm install
