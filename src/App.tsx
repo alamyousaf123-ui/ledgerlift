@@ -378,6 +378,31 @@ export default function App() {
             >
               {authBusy ? "Sending..." : "Email me a login link"}
             </button>
+
+            {purchasesEnabled && (
+              <div className="purchase-section public-pricing">
+                <h3>Simple one-off pricing</h3>
+                <p>Choose a conversion pack after signing in. No monthly subscription.</p>
+                <div className="credit-pack-list">
+                  <div className="purchase-button">
+                    <span>1 conversion</span>
+                    <strong>£2.99</strong>
+                  </div>
+                  <div className="purchase-button">
+                    <span>10 conversions</span>
+                    <strong>£9.99</strong>
+                  </div>
+                  <div className="purchase-button">
+                    <span>30 conversions</span>
+                    <strong>£24.99</strong>
+                  </div>
+                </div>
+                <p className="purchase-note">
+                  Create your account using the email address you will use at checkout.
+                  After Stripe confirms payment, credits are added to that LedgerLift account.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
@@ -388,6 +413,10 @@ export default function App() {
       <section className="panel">
         <h2>PDF to Excel</h2>
         <p>Choose a PDF invoice to extract its details.</p>
+        <p className="purchase-note">
+          Your PDF is processed in your browser rather than uploaded to LedgerLift.
+          Review the extracted fields against your original invoice before downloading.
+        </p>
 
         <label className="field-label" htmlFor="invoice-pdf">Choose a PDF invoice</label>
         <input
