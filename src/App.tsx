@@ -427,6 +427,8 @@ export default function App() {
         <a href="/guides/pdf-invoice-to-excel.html">PDF to Excel guide</a>
         <span aria-hidden="true"> · </span>
         <a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoice guide</a>
+        <span aria-hidden="true"> · </span>
+        <a href="/guides/invoice-register-excel-from-pdf.html">Invoice register guide</a>
       </footer>
     </main>
   );
