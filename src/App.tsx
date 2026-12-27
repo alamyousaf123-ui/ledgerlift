@@ -32,6 +32,48 @@ function paymentLinkForCustomer(link: string, customerEmail: string) {
   return url.toString();
 }
 
+const GOOGLE_ANALYTICS_ID = "G-Z47TZR3MS6";
+const ANALYTICS_CONSENT_KEY = "ledgerlift_analytics_consent";
+
+type GoogleAnalyticsWindow = Window & {
+  dataLayer?: unknown[];
+  gtag?: (...args: unknown[]) => void;
+};
+
+function enableGoogleAnalytics() {
+  const analyticsWindow = window as GoogleAnalyticsWindow & Record<string, unknown>;
+  if (analyticsWindow.gtag) {
+    analyticsWindow[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = false;
+    return;
+  }
+
+  analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
+  analyticsWindow.gtag = (...args: unknown[]) => {
+    analyticsWindow.dataLayer?.push(args);
+  };
+  analyticsWindow[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = false;
+  analyticsWindow.gtag("js", new Date());
+  analyticsWindow.gtag("config", GOOGLE_ANALYTICS_ID);
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`;
+  document.head.appendChild(script);
+}
+
+function disableGoogleAnalytics() {
+  const analyticsWindow = window as GoogleAnalyticsWindow & Record<string, unknown>;
+  analyticsWindow[`ga-disable-${GOOGLE_ANALYTICS_ID}`] = true;
+  analyticsWindow.gtag?.("consent", "update", { analytics_storage: "denied" });
+
+  document.cookie.split(";").forEach((cookie) => {
+    const name = cookie.split("=")[0]?.trim();
+    if (name === "_ga" || name?.startsWith("_ga_")) {
+      document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
+    }
+  });
+}
+
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
   const [data, setData] = useState<InvoiceData | null>(null);
@@ -58,6 +100,35 @@ export default function App() {
   const [balanceRefreshKey, setBalanceRefreshKey] = useState(0);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
+  const [showCookieNotice, setShowCookieNotice] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedConsent = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
+      if (savedConsent === "granted") {
+        enableGoogleAnalytics();
+      } else if (savedConsent !== "denied") {
+        setShowCookieNotice(true);
+      }
+    } catch {
+      setShowCookieNotice(true);
+    }
+  }, []);
+
+  function chooseAnalyticsConsent(consent: "granted" | "denied") {
+    try {
+      window.localStorage.setItem(ANALYTICS_CONSENT_KEY, consent);
+    } catch {
+      // Keep the current choice for this page view if storage is unavailable.
+    }
+
+    if (consent === "granted") {
+      enableGoogleAnalytics();
+    } else {
+      disableGoogleAnalytics();
+    }
+    setShowCookieNotice(false);
+  }
 
   useEffect(() => {
     if (!supabase) return;
@@ -487,7 +558,43 @@ export default function App() {
         <a href="/guides/invoice-register-excel-from-pdf.html">Invoice register guide</a>
         <span aria-hidden="true"> · </span>
         <a href="/guides/pdf-invoice-conversion-demo.html">Conversion demo</a>
+        <span aria-hidden="true"> · </span>
+        <button
+          className="cookie-settings-link"
+          type="button"
+          onClick={() => setShowCookieNotice(true)}
+        >
+          Cookie settings
+        </button>
       </footer>
+
+      {showCookieNotice && (
+        <section className="cookie-consent" aria-label="Analytics cookie choice">
+          <h2>Help us improve LedgerLift</h2>
+          <p>
+            LedgerLift uses Google Analytics to understand how visitors use this
+            website. If you accept, Google Analytics cookies collect information
+            such as pages viewed, interactions, and browser or device details.
+            These statistics help us improve the site and are not needed to use
+            the invoice converter.
+          </p>
+          <p className="cookie-consent-note">
+            You can reject analytics and still use LedgerLift. You can change
+            your choice at any time in Cookie settings. Read{" "}
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+              Google's Privacy Policy
+            </a>.
+          </p>
+          <div className="cookie-consent-actions">
+            <button type="button" className="cookie-reject" onClick={() => chooseAnalyticsConsent("denied")}>
+              Reject analytics
+            </button>
+            <button type="button" className="cookie-accept" onClick={() => chooseAnalyticsConsent("granted")}>
+              Accept analytics
+            </button>
+          </div>
+        </section>
+      )}
     </main>
   );
 }
