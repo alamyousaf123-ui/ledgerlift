@@ -480,6 +480,8 @@ export default function App() {
       <footer>
         LedgerLift · PDF invoice conversion
         <span aria-hidden="true"> · </span>
+        <a href="/privacy.html">Analytics and cookie notice</a>
+        <span aria-hidden="true"> · </span>
         <a href="/guides/pdf-invoice-to-excel.html">PDF to Excel guide</a>
         <span aria-hidden="true"> · </span>
         <a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoice guide</a>
