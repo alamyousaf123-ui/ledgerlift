@@ -14,15 +14,15 @@ let manifest = await readFile(manifestPath, "utf8");
 
 if (!manifest.includes("android.permission.INTERNET")) {
   manifest = manifest.replace(
-    /<application\b/,
-    '    <uses-permission android:name="android.permission.INTERNET" />\n    <application'
+    /<application\\b/,
+    '    <uses-permission android:name="android.permission.INTERNET" />\\n    <application'
   );
 }
 
 if (!manifest.includes("com.android.vending.BILLING")) {
   manifest = manifest.replace(
-    /<application\b/,
-    '    <uses-permission android:name="com.android.vending.BILLING" />\n    <application'
+    /<application\\b/,
+    '    <uses-permission android:name="com.android.vending.BILLING" />\\n    <application'
   );
 }
 
@@ -35,26 +35,32 @@ const deepLinkFilter = `
             </intent-filter>`;
 
 if (!manifest.includes('android:scheme="com.ledgerlift.app"')) {
-  const activityPattern = /(<activity\b[^>]*android:name="[^"]*MainActivity"[^>]*>)([\s\S]*?)(<\/activity>)/m;
+  const activityPattern = /(<activity\\b[^>]*android:name="[^"]*MainActivity"[^>]*>)([\\s\\S]*?)(<\\/activity>)/m;
   if (!activityPattern.test(manifest)) {
     throw new Error("Could not locate MainActivity to register Supabase sign-in links.");
   }
   manifest = manifest.replace(
     activityPattern,
-    (_match, open, body, close) => `${open}${body}${deepLinkFilter}\n        ${close}`
+    (_match, open, body, close) => `${open}${body}${deepLinkFilter}\\n        ${close}`
   );
 }
 
 await writeFile(manifestPath, manifest);
 
 let variables = await readFile(variablesPath, "utf8");
-for (const name of ["compileSdkVersion", "targetSdkVersion"]) {
-  const pattern = new RegExp(`(^\\s*${name}\\s*=\\s*)\\d+`, "m");
+const sdkSettings = [
+  ["compileSdkVersion", 37],
+  ["targetSdkVersion", 36],
+];
+
+for (const [name, version] of sdkSettings) {
+  const pattern = new RegExp(`(^\\\\s*${name}\\\\s*=\\\\s*)\\\\d+`, "m");
   if (!pattern.test(variables)) {
     throw new Error(`Could not find ${name} in android/variables.gradle.`);
   }
-  variables = variables.replace(pattern, "$1 36");
+  variables = variables.replace(pattern, `$1${version}`);
 }
+
 await writeFile(variablesPath, variables);
 
-console.log("LedgerLift Android manifest, sign-in link, Play Billing permission and API 36 target configured.");
+console.log("LedgerLift configured with compile SDK 37, Play target SDK 36, billing permission and sign-in links.");
