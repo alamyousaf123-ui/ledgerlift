@@ -10,7 +10,7 @@
     <title>PDF Invoice to Excel Converter | LedgerLift</title>
     <meta
       name="description"
-      content="Convert PDF invoices to Excel. Preview invoice number, date, supplier, total and currency. Your first export is free with no sign-up."
+      content="LedgerLift is a PDF invoice to Excel converter. Extract invoice number, date, supplier, total and currency from PDF invoices, including scanned PDFs with OCR. Try one export free; no sign-up required."
     />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="canonical" href="https://ledgerlift-beige.vercel.app/" />
@@ -20,7 +20,7 @@
     <meta property="og:title" content="PDF Invoice to Excel Converter | LedgerLift" />
     <meta
       property="og:description"
-      content="Preview a PDF invoice and export its key details to Excel. Your first export is free, with no account or payment card required."
+      content="LedgerLift converts PDF invoices to Excel, extracting invoice number, date, supplier, total and currency. Try one export free, with no account or payment card required."
     />
     <meta property="og:url" content="https://ledgerlift-beige.vercel.app/" />
     <meta property="og:image" content="https://ledgerlift-beige.vercel.app/og-image.svg" />
@@ -33,24 +33,41 @@
     <meta name="twitter:title" content="PDF Invoice to Excel Converter | LedgerLift" />
     <meta
       name="twitter:description"
-      content="Try a PDF invoice to Excel conversion free with no sign-up. One-off credit packs from £2.99 for further exports."
+      content="LedgerLift is a PDF invoice to Excel converter. Try one export free with no sign-up. One-off credit packs from £2.99 for further exports."
     />
 
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        "name": "LedgerLift",
-        "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web browser",
-        "url": "https://ledgerlift-beige.vercel.app/",
-        "description": "A browser-based PDF invoice to Excel converter that extracts invoice number, invoice date, supplier, total and currency. Scanned PDFs can be processed with OCR.",
-        "offers": {
-          "@type": "Offer",
-          "price": "2.99",
-          "priceCurrency": "GBP",
-          "description": "One-off payment for one invoice conversion."
-        }
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://ledgerlift-beige.vercel.app/#website",
+            "url": "https://ledgerlift-beige.vercel.app/",
+            "name": "LedgerLift",
+            "alternateName": "LedgerLift PDF Invoice to Excel Converter",
+            "description": "LedgerLift is a browser-based PDF invoice to Excel converter."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "@id": "https://ledgerlift-beige.vercel.app/#software",
+            "name": "LedgerLift",
+            "alternateName": "LedgerLift PDF Invoice to Excel Converter",
+            "applicationCategory": "BusinessApplication",
+            "operatingSystem": "Web browser",
+            "url": "https://ledgerlift-beige.vercel.app/",
+            "description": "A browser-based PDF invoice to Excel converter that extracts invoice number, invoice date, supplier, total and currency. Scanned PDFs can be processed with OCR. Users should review extracted details against the original invoice.",
+            "offers": {
+              "@type": "Offer",
+              "price": "2.99",
+              "priceCurrency": "GBP",
+              "description": "One-off payment for one invoice conversion."
+            },
+            "isPartOf": {
+              "@id": "https://ledgerlift-beige.vercel.app/#website"
+            }
+          }
+        ]
       }
     </script>
   </head>
