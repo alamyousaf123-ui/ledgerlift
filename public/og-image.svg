@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">LedgerLift — PDF Invoice to Excel</title>
+  <desc id="desc">Convert PDF invoices into Excel spreadsheets with invoice number, date, supplier, total and currency extraction.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10234d"/>
+      <stop offset="1" stop-color="#174ea6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" rx="36" fill="url(#bg)"/>
+  <circle cx="1030" cy="120" r="210" fill="#ffffff" opacity=".06"/>
+  <circle cx="1120" cy="540" r="270" fill="#ffffff" opacity=".05"/>
+  <g transform="translate(92 86)">
+    <rect x="0" y="0" width="70" height="70" rx="18" fill="#ffffff"/>
+    <path d="M20 20h30v9H20zm0 15h30v9H20zm0 15h20v9H20z" fill="#174ea6"/>
+    <text x="94" y="51" font-family="Arial, Helvetica, sans-serif" font-size="42" font-weight="700" fill="#ffffff">LedgerLift</text>
+  </g>
+  <text x="92" y="278" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" fill="#ffffff">PDF invoices</text>
+  <text x="92" y="360" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" fill="#ffffff">to Excel</text>
+  <text x="96" y="420" font-family="Arial, Helvetica, sans-serif" font-size="28" fill="#dce8ff">Extract invoice details. Review. Download your spreadsheet.</text>
+  <g transform="translate(770 185)">
+    <rect x="0" y="0" width="310" height="350" rx="22" fill="#ffffff" opacity=".98"/>
+    <rect x="26" y="28" width="125" height="16" rx="8" fill="#174ea6"/>
+    <rect x="26" y="58" width="228" height="9" rx="4.5" fill="#d9e4f7"/>
+    <rect x="26" y="88" width="258" height="1.5" fill="#d9e4f7"/>
+    <g font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#334155">
+      <text x="26" y="125">Invoice number</text><text x="26" y="170">Invoice date</text><text x="26" y="215">Supplier</text><text x="26" y="260">Total</text>
+    </g>
+    <g fill="#174ea6">
+      <rect x="182" y="112" width="102" height="9" rx="4.5"/><rect x="182" y="157" width="102" height="9" rx="4.5"/><rect x="182" y="202" width="102" height="9" rx="4.5"/><rect x="182" y="247" width="70" height="9" rx="4.5"/>
+    </g>
+    <rect x="26" y="288" width="258" height="38" rx="9" fill="#eaf1ff"/>
+    <text x="155" y="313" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#174ea6">Excel spreadsheet</text>
+  </g>
+  <text x="96" y="570" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#dce8ff">One-off conversion credits from £2.99</text>
+</svg>
