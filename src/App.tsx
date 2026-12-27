@@ -298,7 +298,7 @@ export default function App() {
   return (
     <main className="app">
       <header className="header">
-        <h1>LedgerLift</h1>
+        <h1>LedgerLift – PDF Invoice to Excel Converter</h1>
         <p>Turn PDF invoices into Excel for your bookkeeping. Preview your first invoice and export it free, with no sign-up or card required.</p>
               <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
       </header>
