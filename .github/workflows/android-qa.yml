@@ -1,0 +1,64 @@
+name: LedgerLift Android QA build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - playstore/android-prep
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Android preparation branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web and Capacitor dependencies
+        run: npm install
+
+      - name: Build web bundle
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://kfamnhbvhwctvugkdeli.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_akRizhvLmVKgwIJ9cW30ww_QC8SI5s5
+          VITE_ENABLE_PURCHASES: "false"
+          VITE_ENABLE_GOOGLE_PLAY_BILLING: "true"
+
+      - name: Create Capacitor Android project
+        run: npx cap add android
+
+      - name: Sync Android plugins and assets
+        run: npx cap sync android
+
+      - name: Apply LedgerLift Android configuration
+        run: node scripts/prepare-android.mjs
+
+      - name: Build Android debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload QA APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ledgerlift-android-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
