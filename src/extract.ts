@@ -140,24 +140,44 @@ function findInvoiceNumber(lines: string[]): string {
 }
 
 function findDate(lines: string[]): string {
-  const labelled = valueAfterLabel(
-    lines,
-    /\b(?:invoice\s*date|date\s*of\s*issue|issued\s*on|issued|invoice\s*issued|date)\b/i
-  );
-
   const datePattern =
     /\b(?:\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*\d{4})\b/i;
 
-  const match = labelled.match(datePattern);
-  if (match) return match[0];
+  // Search explicit invoice-issue labels first. Never let "Due date" or
+  // "Payment due" satisfy the generic word "date".
+  const explicitLabels =
+    /\b(?:invoice\s*date|date\s*of\s*issue|invoice\s*issued|issued\s*on|issued)\b/i;
+  const genericDateLabel = /^\s*date\s*[:#\-–—]/i;
 
   for (const line of lines) {
-    if (/due date|payment due/i.test(line)) continue;
+    if (!explicitLabels.test(line)) continue;
+    const label = explicitLabels.exec(line);
+    const value = label
+      ? line.slice(label.index + label[0].length)
+      : line;
+    const found = value.match(datePattern);
+    if (found) return found[0];
+  }
 
-    if (/invoice date|date of issue|issued|^\s*date\s*[:#-]/i.test(line)) {
-      const found = line.match(datePattern);
+  // Some invoices put the label and value on separate lines.
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!explicitLabels.test(line)) continue;
+    const next = lines[i + 1]?.trim();
+    if (next && !/^(?:due\s*date|payment\s*due)\b/i.test(next)) {
+      const found = next.match(datePattern);
       if (found) return found[0];
     }
+  }
+
+  // Accept a plain "Date:" label only after explicit invoice-date labels.
+  for (const line of lines) {
+    if (!genericDateLabel.test(line) || /due\s*date|payment\s*due/i.test(line)) {
+      continue;
+    }
+    const value = line.replace(genericDateLabel, "");
+    const found = value.match(datePattern);
+    if (found) return found[0];
   }
 
   return "Not found";
