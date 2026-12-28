@@ -12,6 +12,48 @@ async function getRawBody(req: any): Promise<Buffer> {
   return Buffer.concat(chunks);
 }
 
+async function sendGa4Purchase(session: Stripe.Checkout.Session, purchase: { credits: number; label: string }) {
+  const measurementId = process.env.GA4_MEASUREMENT_ID;
+  const apiSecret = process.env.GA4_API_SECRET;
+  const clientId = session.client_reference_id;
+
+  // Only send analytics for a client ID supplied after analytics consent.
+  if (!measurementId || !apiSecret || !clientId || !/^\\d+\\.\\d+$/.test(clientId)) {
+    return { sent: false };
+  }
+
+  const value = (session.amount_total ?? 0) / 100;
+  const endpoint = "https://www.google-analytics.com/mp/collect?measurement_id="
+    + encodeURIComponent(measurementId) + "&api_secret=" + encodeURIComponent(apiSecret);
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client_id: clientId,
+      events: [{
+        name: "purchase",
+        params: {
+          transaction_id: session.id,
+          value,
+          currency: "GBP",
+          engagement_time_msec: 1,
+          items: [{
+            item_id: "ledgerlift_" + purchase.label,
+            item_name: "LedgerLift " + purchase.label + " conversion pack",
+            price: value,
+            quantity: 1
+          }]
+        }
+      }]
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error("GA4 Measurement Protocol returned HTTP " + response.status);
+  }
+  return { sent: true };
+}
+
 async function findUserByEmail(email: string) {
   const target = email.trim().toLowerCase();
   for (let page = 1; page <= 100; page++) {
@@ -94,12 +136,16 @@ export default async function handler(req: any, res: any) {
     });
     if (error) throw error;
     const emailResult = await sendPurchaseSignInEmail(event.id, user.id, email, purchase.credits, purchase.label);
+
+    // Stable Stripe session ID lets GA4 deduplicate purchase webhook retries.
+    const analyticsResult = await sendGa4Purchase(session, purchase);
     return res.status(200).json({
       received: true,
       creditsAwarded: data ? purchase.credits : 0,
       duplicate: data === false,
       signInEmailSent: emailResult.sent,
       emailInProgress: emailResult.inProgress,
+      ga4PurchaseSent: analyticsResult.sent,
     });
   } catch (error) {
     console.error("LedgerLift webhook processing failed:", error);
