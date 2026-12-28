@@ -18,7 +18,7 @@ async function sendGa4Purchase(session: Stripe.Checkout.Session, purchase: { cre
   const clientId = session.client_reference_id;
 
   // Only send analytics for a client ID supplied after analytics consent.
-  if (!measurementId || !apiSecret || !clientId || !/^\\d+\\.\\d+$/.test(clientId)) {
+  if (!measurementId || !apiSecret || !clientId || !/^\d+\.\d+$/.test(clientId)) {
     return { sent: false };
   }
 
