@@ -29,6 +29,32 @@ const paymentLinks = {
 function paymentLinkForCustomer(link: string, customerEmail: string) {
   const url = new URL(link);
   url.searchParams.set("locked_prefilled_email", customerEmail);
+
+  // Only attach the GA client ID when the visitor has explicitly accepted
+  // analytics cookies. Stripe returns this value in client_reference_id.
+  try {
+    const consent = localStorage.getItem("ledgerlift_analytics_consent_v1");
+    const consentAt = Number(localStorage.getItem("ledgerlift_analytics_consent_at") || 0);
+    const consentIsCurrent =
+      consent === "granted" &&
+      consentAt > 0 &&
+      Date.now() - consentAt <= 180 * 24 * 60 * 60 * 1000;
+    if (consentIsCurrent) {
+      const gaCookie = document.cookie
+        .split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith("_ga="));
+      const cookieValue = gaCookie ? decodeURIComponent(gaCookie.slice(4)) : "";
+      const cookieParts = cookieValue.split(".");
+      const clientId = cookieParts.length >= 4 ? cookieParts.slice(2).join(".") : "";
+      if (/^\\d+\\.\\d+$/.test(clientId)) {
+        url.searchParams.set("client_reference_id", clientId);
+      }
+    }
+  } catch {
+    // Analytics attribution is optional; checkout must still work without it.
+  }
+
   return url.toString();
 }
 
