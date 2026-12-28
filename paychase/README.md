@@ -9,10 +9,11 @@ An original invoice follow-up assistant for freelancers and small businesses in 
 - Export the invoice list to CSV.
 - Demo data is clearly labelled and stored only in this browser.
 
-## Not production-ready yet
+## Safety and production status
+This is a **prototype preview**, not a live paid service. Do not enter real customer or financial data.
 - No customer accounts, cloud database, subscription billing or automated email sending.
-- Do not enter real customer or financial data in this prototype.
-- Before paid launch we must add authentication, tenant-isolated database access, secure backups, consent-based email integration, billing, privacy/terms and end-to-end tests.
+- Before paid launch: add authentication, tenant-isolated database access, secure backups, consent-based email integration, billing, privacy/terms, data export/deletion and end-to-end tests.
+- Reminder messages are drafts; a human must review and send them.
 
 ## Run
 ```bash
