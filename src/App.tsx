@@ -47,7 +47,7 @@ function paymentLinkForCustomer(link: string, customerEmail: string) {
       const cookieValue = gaCookie ? decodeURIComponent(gaCookie.slice(4)) : "";
       const cookieParts = cookieValue.split(".");
       const clientId = cookieParts.length >= 4 ? cookieParts.slice(2).join(".") : "";
-      if (/^\\d+\\.\\d+$/.test(clientId)) {
+      if (/^\d+\.\d+$/.test(clientId)) {
         url.searchParams.set("client_reference_id", clientId);
       }
     }
