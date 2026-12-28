@@ -24,6 +24,7 @@ const overdueDays = (due:string) => Math.max(0, Math.floor((new Date(today.toDat
 export default function App() {
   const [invoices,setInvoices] = useState<Invoice[]>(demo);
   const [filter,setFilter] = useState<"all"|"overdue"|"outstanding"|"paid">("all");
+  const [activeNav,setActiveNav] = useState<"overview"|"invoices"|"overdue">("overview");
   const [showForm,setShowForm] = useState(false);
   const [notice,setNotice] = useState("Demo workspace — sample data only. Your information stays in this browser in this prototype.");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -86,9 +87,9 @@ export default function App() {
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark">P</span><span>paychase<span className="brand-dot">.</span></span></div>
       <div className="workspace-label">WORKSPACE</div>
-      <button className="nav-item active">▦ <span>Overview</span></button>
-      <button className="nav-item" onClick={()=>setFilter("all")}>▤ <span>Invoices</span></button>
-      <button className="nav-item" onClick={()=>setFilter("overdue")}>◷ <span>Overdue</span></button>
+      <button type="button" className={activeNav==="overview"?"nav-item active":"nav-item"} onClick={()=>{setActiveNav("overview");setFilter("all");window.scrollTo({top:0,behavior:"smooth"});}}>▦ <span>Overview</span></button>
+      <button type="button" className={activeNav==="invoices"?"nav-item active":"nav-item"} onClick={()=>{setActiveNav("invoices");setFilter("all");document.querySelector(".content-card")?.scrollIntoView({behavior:"smooth",block:"start"});}}>▤ <span>Invoices</span></button>
+      <button type="button" className={activeNav==="overdue"?"nav-item active":"nav-item"} onClick={()=>{setActiveNav("overdue");setFilter("overdue");document.querySelector(".content-card")?.scrollIntoView({behavior:"smooth",block:"start"});}}>◷ <span>Overdue</span></button>
       <div className="sidebar-bottom"><div className="avatar">D</div><div><b>Demo workspace</b><small>Starter preview</small></div></div>
     </aside>
     <section className="main">
