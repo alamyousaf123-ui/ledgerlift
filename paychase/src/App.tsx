@@ -62,13 +62,14 @@ export default function App() {
     const reader=new FileReader();
     reader.onload=()=>{
       const lines=String(reader.result||"").split(/\r?\n/).filter(Boolean);
-      const rows=lines.slice(1).map((line,index)=>{
+      const rows: Invoice[] = lines.slice(1).flatMap((line): Invoice[]=>{
         const c=line.split(",").map(x=>x.trim().replace(/^"|"$/g,""));
-        if(c.length<5) return null;
+        if(c.length<5) return [];
         const amount=Number(c[3]);
-        if(!c[0] || !c[2] || !Number.isFinite(amount) || amount<=0) return null;
-        return {id:crypto.randomUUID(),client:c[0],email:c[1]||"",number:c[2],amount,currency:(c[4]?.toUpperCase()==="USD"?"USD":"GBP") as "GBP"|"USD",dueDate:c[5]||date(0),status:"outstanding" as const};
-      }).filter((x):x is Invoice=>Boolean(x));
+        if(!c[0] || !c[2] || !Number.isFinite(amount) || amount<=0) return [];
+        const invoice: Invoice = {id:crypto.randomUUID(),client:c[0],email:c[1]||"",number:c[2],amount,currency:(c[4]?.toUpperCase()==="USD"?"USD":"GBP") as "GBP"|"USD",dueDate:c[5]||date(0),status:"outstanding"};
+        return [invoice];
+      });
       setInvoices(v=>[...rows,...v]); setNotice(`Imported ${rows.length} invoice(s). Check the details before using them.`);
     };
     reader.readAsText(file);
