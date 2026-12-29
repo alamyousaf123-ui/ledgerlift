@@ -379,7 +379,7 @@ export default function App() {
       </section>
 
       {!isInstalled && (
-        <section className="install-section install-after-steps" aria-label="Install LedgerLift">
+        <section className="optional-panel install-section">
           <h2>Use LedgerLift like an app</h2>
           <p>Add LedgerLift to your phone’s home screen for quick access. An internet connection is still needed for the online service.</p>
           <button type="button" onClick={installLedgerLift}>Install LedgerLift</button>
@@ -435,8 +435,8 @@ export default function App() {
         )}
       </section>
 
-      <section className="panel">
-        <h2>Customer account</h2>
+      <details className="panel optional-panel">
+        <summary>Customer account · Sign in, credits and payments</summary>
 
         {!supabase ? (
           <p className="error">
@@ -568,10 +568,11 @@ export default function App() {
 
         {purchaseNotice && <p className="success" role="status">{purchaseNotice}</p>}
         {authMessage && <p>{authMessage}</p>}
-      </section>
+      </details>
 
-      <section className="panel seo-panel" aria-labelledby="invoice-converter-guide">
-        <h2 id="invoice-converter-guide">Convert PDF invoices into Excel without manual retyping</h2>
+      <details className="panel seo-panel optional-panel">
+        <div className="seo-content">
+        <summary id="invoice-converter-guide">How LedgerLift works and invoice conversion guides</summary>
         <p>LedgerLift is a PDF invoice to Excel converter designed to help small businesses, sole traders and bookkeepers turn invoice documents into spreadsheet rows. It extracts five key fields: invoice number, invoice date, supplier, total and currency.</p>
         <h3>How the PDF invoice converter works</h3>
         <ol>
@@ -591,7 +592,8 @@ export default function App() {
           <li><a href="/guides/pdf-invoice-conversion-demo.html">See an illustrative PDF invoice to Excel demo</a></li>
         </ul>
         <p className="purchase-note">Invoice layouts vary and extraction is not guaranteed to be perfect. Review every field before using the spreadsheet in your bookkeeping process. LedgerLift is a document-conversion tool, not accounting or tax advice.</p>
-      </section>
+        </div>
+      </details>
 
       <footer>
         LedgerLift · PDF invoice conversion
