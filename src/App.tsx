@@ -363,25 +363,7 @@ export default function App() {
         <p className="eyebrow">PDF INVOICE TO EXCEL CONVERTER</p>
         <h1>Turn PDF invoices into Excel — without retyping invoice details</h1>
         <p>Extract the invoice number, date, supplier, total and currency into a spreadsheet. Try your first Excel export free. No sign-up or payment card required.</p>
-        <p className="purchase-note"><strong>Simple one-off pricing:</strong> 1 conversion £2.99 · 10 conversions £9.99 · 30 conversions £24.99. No monthly subscription.</p>
         <p className="purchase-note">Your PDF is processed in your browser. Review every extracted field against the original invoice before using it.</p>
-        {!isInstalled && (
-          <section className="install-section" aria-label="Install LedgerLift">
-            <h2>Use LedgerLift like an app</h2>
-            <p>Add LedgerLift to your phone’s home screen for quick access. It opens from its own icon; an internet connection is still needed for the online service.</p>
-            <p>
-              <button type="button" onClick={installLedgerLift}>
-                Install LedgerLift
-              </button>
-            </p>
-            {showInstallHelp && !installPrompt && (
-              <p className="install-note" role="status">
-                In Android Chrome, tap the three dots (⋮) in the top-right menu, then choose “Install app” or “Add to Home screen” if shown. If neither appears, update Chrome and try again later.
-              </p>
-            )}
-          </section>
-        )}
-        {isInstalled && <p className="install-note" role="status">LedgerLift is installed on this device.</p>}
               <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
         <div className="benefit-strip" aria-label="Key benefits">
           <span>First export free</span>
@@ -395,6 +377,17 @@ export default function App() {
         <div><span className="step-number">2</span><strong>Preview the details</strong><p>Check the five key invoice fields.</p></div>
         <div><span className="step-number">3</span><strong>Download Excel</strong><p>Export your first spreadsheet free.</p></div>
       </section>
+
+      {!isInstalled && (
+        <section className="install-section install-after-steps" aria-label="Install LedgerLift">
+          <h2>Use LedgerLift like an app</h2>
+          <p>Add LedgerLift to your phone’s home screen for quick access. An internet connection is still needed for the online service.</p>
+          <button type="button" onClick={installLedgerLift}>Install LedgerLift</button>
+          {showInstallHelp && !installPrompt && (
+            <p className="install-note" role="status">In Android Chrome, tap the three dots (⋮), then choose “Install app” or “Add to Home screen” if shown.</p>
+          )}
+        </section>
+      )}
 
       <section className="panel tool-panel" id="invoice-tool">
         <h2>PDF to Excel</h2>
