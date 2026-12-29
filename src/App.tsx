@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
 import * as XLSX from "xlsx";
+import { PDFDocument } from "pdf-lib";
 import { extractInvoice } from "./extract";
 
 type InvoiceData = {
@@ -66,6 +67,9 @@ function trackLedgerLiftEvent(eventName: string, params: Record<string, string |
 
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
+  const [mergeFiles, setMergeFiles] = useState<File[]>([]);
+  const [mergeBusy, setMergeBusy] = useState(false);
+  const [mergeMessage, setMergeMessage] = useState("");
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isInstalled, setIsInstalled] = useState(
@@ -271,6 +275,37 @@ export default function App() {
     }
   }
 
+  async function mergePdfs() {
+    if (mergeFiles.length < 2 || mergeBusy) return;
+    setMergeBusy(true);
+    setMergeMessage("");
+    try {
+      const merged = await PDFDocument.create();
+      for (const fileToMerge of mergeFiles) {
+        const bytes = await fileToMerge.arrayBuffer();
+        const source = await PDFDocument.load(bytes);
+        const pages = await merged.copyPages(source, source.getPageIndices());
+        pages.forEach((page) => merged.addPage(page));
+      }
+      const output = await merged.save();
+      const blob = new Blob([output], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "LedgerLift-merged.pdf";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMergeMessage("Your PDFs have been merged and downloaded.");
+      trackLedgerLiftEvent("pdf_merge_completed", { file_count: mergeFiles.length });
+    } catch {
+      setMergeMessage("We couldn't merge these files. Check that each file is a valid, unencrypted PDF and try again.");
+    } finally {
+      setMergeBusy(false);
+    }
+  }
+
   async function convert() {
     if (!file) return;
 
@@ -443,6 +478,37 @@ export default function App() {
             </button>
           </div>
         )}
+      </section>
+
+      <section className="panel merge-panel" id="merge-pdf-tool">
+        <div className="tool-heading">
+          <span className="pdf-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 56" role="img" focusable="false">
+              <path d="M8 2h21l11 11v37a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#fee2e2" stroke="#dc2626" strokeWidth="2"/>
+              <path d="M29 2v11h11" fill="none" stroke="#dc2626" strokeWidth="2"/>
+              <path d="M11 32h26v12H11z" fill="#dc2626"/>
+              <text x="24" y="41" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff">PDF</text>
+            </svg>
+          </span>
+          <div><h2>Merge PDF</h2><p className="tool-subtitle">Combine multiple PDF files into one document.</p></div>
+        </div>
+        <p>Select at least two PDFs. They will be combined in the order you select them. Files are processed in your browser.</p>
+        <label className="field-label" htmlFor="merge-pdf-files">Choose PDF files</label>
+        <input
+          id="merge-pdf-files"
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          onChange={(event) => {
+            setMergeFiles(Array.from(event.target.files ?? []));
+            setMergeMessage("");
+          }}
+        />
+        {mergeFiles.length > 0 && <p>{mergeFiles.length} PDF file(s) selected.</p>}
+        <button type="button" onClick={mergePdfs} disabled={mergeBusy || mergeFiles.length < 2}>
+          {mergeBusy ? "Merging PDFs..." : "Merge and download PDF"}
+        </button>
+        {mergeMessage && <p className="success" role="status">{mergeMessage}</p>}
       </section>
 
       <details className="panel optional-panel">
