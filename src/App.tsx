@@ -58,6 +58,12 @@ function paymentLinkForCustomer(link: string, customerEmail: string) {
   return url.toString();
 }
 
+
+function trackLedgerLiftEvent(eventName: string, params: Record<string, string | number> = {}) {
+  const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag;
+  if (typeof gtag === "function") gtag("event", eventName, params);
+}
+
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
   const [installPrompt, setInstallPrompt] = useState<any>(null);
@@ -275,6 +281,7 @@ export default function App() {
     try {
       const result = await extractInvoice(file);
       setData(result);
+      trackLedgerLiftEvent("invoice_conversion_completed", { file_type: "pdf" });
       setDownloadRequestId(crypto.randomUUID());
     } catch {
       setError("We couldn't read this PDF. Please try another invoice.");
@@ -352,8 +359,10 @@ export default function App() {
   return (
     <main className="app">
       <header className="header">
-        <h1>LedgerLift – PDF Invoice to Excel Converter</h1>
-        <p>Turn PDF invoices into Excel for your bookkeeping. Preview your first invoice and export it free, with no sign-up or card required.</p>
+        <h1>Turn PDF invoices into Excel — without retyping invoice details</h1>
+        <p>Extract the invoice number, date, supplier, total and currency into a spreadsheet. Try your first Excel export free. No sign-up or payment card required.</p>
+        <p className="purchase-note"><strong>Simple one-off pricing:</strong> 1 conversion £2.99 · 10 conversions £9.99 · 30 conversions £24.99. No monthly subscription.</p>
+        <p className="purchase-note">Your PDF is processed in your browser. Review every extracted field against the original invoice before using it.</p>
         {!isInstalled && (
           <section className="install-section" aria-label="Install LedgerLift">
             <h2>Use LedgerLift like an app</h2>
@@ -388,7 +397,9 @@ export default function App() {
           type="file"
           accept="application/pdf,.pdf"
           onChange={(event) => {
-            setFile(event.target.files?.[0] || null);
+            const selectedFile = event.target.files?.[0] || null;
+            setFile(selectedFile);
+            if (selectedFile) trackLedgerLiftEvent("invoice_file_selected", { file_type: "pdf" });
             setData(null);
             setDownloadRequestId(null);
             setError("");
@@ -457,6 +468,7 @@ export default function App() {
                   <a
                     className="purchase-button"
                     href={paymentLinkForCustomer(paymentLinks.single, user.email ?? "")}
+                    onClick={() => trackLedgerLiftEvent("begin_checkout", { pack: "single", value: 2.99, currency: "GBP" })}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -466,6 +478,7 @@ export default function App() {
                   <a
                     className="purchase-button"
                     href={paymentLinkForCustomer(paymentLinks.ten, user.email ?? "")}
+                    onClick={() => trackLedgerLiftEvent("begin_checkout", { pack: "ten", value: 9.99, currency: "GBP" })}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -475,6 +488,7 @@ export default function App() {
                   <a
                     className="purchase-button"
                     href={paymentLinkForCustomer(paymentLinks.thirty, user.email ?? "")}
+                    onClick={() => trackLedgerLiftEvent("begin_checkout", { pack: "thirty", value: 24.99, currency: "GBP" })}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
