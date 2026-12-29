@@ -26,7 +26,10 @@ export default function ImagePdfTools() {
         const page = doc.addPage([image.width, image.height]);
         page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
       }
-      downloadBlob(new Blob([await doc.save()], { type: "application/pdf" }), "LedgerLift-images.pdf");
+      const output = await doc.save();
+      const safeBytes = new Uint8Array(output.byteLength);
+      safeBytes.set(output);
+      downloadBlob(new Blob([safeBytes.buffer], { type: "application/pdf" }), "LedgerLift-images.pdf");
       setMessage("Your images have been combined into a PDF.");
     } catch { setMessage("Use JPG or PNG images and try again."); }
     finally { setBusy(false); }
