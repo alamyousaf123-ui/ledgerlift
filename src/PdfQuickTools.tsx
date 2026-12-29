@@ -8,7 +8,7 @@ function parsePages(value: string, count: number): number[] {
   for (const part of value.split(",")) {
     const trimmed = part.trim();
     if (!trimmed) continue;
-    const match = trimmed.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+    const match = trimmed.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
     if (!match) throw new Error("Enter pages like 1, 3-5.");
     const start = Number(match[1]), end = Number(match[2] ?? match[1]);
     if (start < 1 || end < start || end > count) throw new Error(`Page numbers must be between 1 and ${count}.`);
