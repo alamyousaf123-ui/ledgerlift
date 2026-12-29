@@ -4,6 +4,7 @@ import * as XLSX from "xlsx";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
 import { extractInvoice } from "./extract";
+import PdfQuickTools from "./PdfQuickTools";
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -585,6 +586,8 @@ export default function App() {
         </button>
         {splitMessage && <p className="success" role="status">{splitMessage}</p>}
       </section>
+
+      <PdfQuickTools />
 
       <details className="panel optional-panel">
         <summary>Customer account · Sign in, credits and payments</summary>
