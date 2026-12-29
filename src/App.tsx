@@ -5,6 +5,7 @@ import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
 import { extractInvoice } from "./extract";
 import PdfQuickTools from "./PdfQuickTools";
+import ImagePdfTools from "./ImagePdfTools";
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -588,6 +589,7 @@ export default function App() {
       </section>
 
       <PdfQuickTools />
+      <ImagePdfTools />
 
       <details className="panel optional-panel">
         <summary>Customer account · Sign in, credits and payments</summary>
