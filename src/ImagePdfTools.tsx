@@ -15,6 +15,7 @@ export default function ImagePdfTools() {
   const [pdf, setPdf] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [imageFormat, setImageFormat] = useState<"image/jpeg" | "image/png">("image/jpeg");
   async function imagesToPdf() {
     if (!images.length || busy) return;
     setBusy(true); setMessage("");
@@ -47,12 +48,12 @@ export default function ImagePdfTools() {
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Canvas unavailable");
         await page.render({ canvasContext: context, viewport }).promise;
-        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image export failed")), "image/jpeg", 0.9));
-        zip.file(`page-${String(i).padStart(3, "0")}.jpg`, blob);
+        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image export failed")), imageFormat, imageFormat === "image/jpeg" ? 0.9 : undefined));
+        zip.file(`page-${String(i).padStart(3, "0")}.${imageFormat === "image/jpeg" ? "jpg" : "png"}`, blob);
         canvas.width = 0; canvas.height = 0;
       }
-      downloadBlob(await zip.generateAsync({ type: "blob" }), "LedgerLift-pages-as-JPG.zip");
-      setMessage(`Converted ${doc.numPages} pages to JPG images in a ZIP file.`);
+      downloadBlob(await zip.generateAsync({ type: "blob" }), `LedgerLift-pages-as-${imageFormat === "image/jpeg" ? "JPG" : "PNG"}.zip`);
+      setMessage(`Converted ${doc.numPages} pages to ${imageFormat === "image/jpeg" ? "JPG" : "PNG"} images in a ZIP file.`);
     } catch { setMessage("We couldn't convert this PDF. Check that it is a valid, unencrypted file."); }
     finally { setBusy(false); }
   }
@@ -63,9 +64,13 @@ export default function ImagePdfTools() {
     <input id="images-to-pdf" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple onChange={e => { setImages(Array.from(e.target.files ?? [])); setMessage(""); }} />
     {images.length > 0 && <p>{images.length} image(s) selected.</p>}
     <button type="button" disabled={!images.length || busy} onClick={imagesToPdf}>{busy ? "Working..." : "Convert images to PDF"}</button>
-    <label className="field-label" htmlFor="pdf-to-images">PDF to JPG images</label>
+    <label className="field-label" htmlFor="pdf-image-format">Image output format</label>
+    <select id="pdf-image-format" value={imageFormat} onChange={event => setImageFormat(event.target.value as "image/jpeg" | "image/png")}>
+      <option value="image/jpeg">JPG</option><option value="image/png">PNG</option>
+    </select>
+    <label className="field-label" htmlFor="pdf-to-images">PDF to image files</label>
     <input id="pdf-to-images" type="file" accept="application/pdf,.pdf" onChange={e => { setPdf(e.target.files?.[0] ?? null); setMessage(""); }} />
-    <button type="button" disabled={!pdf || busy} onClick={pdfToImages}>{busy ? "Working..." : "Convert PDF pages to JPG"}</button>
+    <button type="button" disabled={!pdf || busy} onClick={pdfToImages}>{busy ? "Working..." : "Convert PDF pages to images"}</button>
     {message && <p className="success" role="status">{message}</p>}
   </section>;
 }
