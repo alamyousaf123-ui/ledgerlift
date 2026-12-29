@@ -13,6 +13,7 @@ import PdfAnnotateTool from "./PdfAnnotateTool";
 import PdfReaderTool from "./PdfReaderTool";
 import PdfExportTools from "./PdfExportTools";
 import PdfMarkupTool from "./PdfMarkupTool";
+import TextToPdfTool from "./TextToPdfTool";
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -604,6 +605,7 @@ export default function App() {
       <PdfReaderTool />
       <PdfExportTools />
       <PdfMarkupTool />
+      <TextToPdfTool />
 
       <details className="panel optional-panel">
         <summary>Customer account · Sign in, credits and payments</summary>
