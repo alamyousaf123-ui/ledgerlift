@@ -44,3 +44,19 @@ button:disabled{opacity:.72;background:#6b9f9b;border-color:#6b9f9b;color:#fff}
 .seo-panel h3{font-size:16px}
 .ledgerlift-cookie-launcher{right:10px!important;bottom:10px!important;min-height:38px!important;padding:8px 11px!important;margin:0!important;border-radius:9px!important;font:600 12px/1.2 Inter,ui-sans-serif,system-ui,sans-serif!important;box-shadow:0 3px 12px rgba(15,23,42,.14)!important}
 @media(max-width:640px){.header{padding:22px 15px 23px}.install-after-steps{padding:15px}.ledgerlift-cookie-launcher{right:8px!important;bottom:8px!important}}
+
+
+/* Keep the primary journey focused; secondary account and SEO content stays available on demand. */
+.optional-panel{cursor:pointer}
+.optional-panel>summary{display:block;list-style:none;color:var(--navy);font-size:15px;font-weight:700;cursor:pointer}
+.optional-panel>summary::-webkit-details-marker{display:none}
+.optional-panel>summary::after{content:"＋";float:right;color:var(--teal);font-size:19px;line-height:1}
+.optional-panel[open]>summary::after{content:"−"}
+.account-panel,.seo-panel{padding:17px 20px}
+.account-panel[open],.seo-panel[open]{cursor:default}
+.account-panel[open]>summary,.seo-panel[open]>summary{margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.seo-content{cursor:text}
+.install-section{margin:0 0 20px;padding:13px 17px;text-align:left}
+.install-section[open]{padding:17px}
+.install-section h2{margin-top:14px}
+@media(max-width:640px){.optional-panel>summary{font-size:14px}.account-panel,.seo-panel{padding:15px 17px}}
