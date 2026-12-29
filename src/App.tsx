@@ -8,6 +8,7 @@ import PdfQuickTools from "./PdfQuickTools";
 import ImagePdfTools from "./ImagePdfTools";
 import PdfOrganizeMetadata from "./PdfOrganizeMetadata";
 import PdfCropTool from "./PdfCropTool";
+import PdfFormsTool from "./PdfFormsTool";
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -594,6 +595,7 @@ export default function App() {
       <ImagePdfTools />
       <PdfOrganizeMetadata />
       <PdfCropTool />
+      <PdfFormsTool />
 
       <details className="panel optional-panel">
         <summary>Customer account · Sign in, credits and payments</summary>
