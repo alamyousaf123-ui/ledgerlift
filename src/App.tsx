@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
 import * as XLSX from "xlsx";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
 import { extractInvoice } from "./extract";
-import PdfQuickTools from "./PdfQuickTools";
-import ImagePdfTools from "./ImagePdfTools";
-import PdfOrganizeMetadata from "./PdfOrganizeMetadata";
-import PdfCropTool from "./PdfCropTool";
-import PdfFormsTool from "./PdfFormsTool";
-import PdfAnnotateTool from "./PdfAnnotateTool";
-import PdfReaderTool from "./PdfReaderTool";
-import PdfExportTools from "./PdfExportTools";
-import PdfMarkupTool from "./PdfMarkupTool";
-import TextToPdfTool from "./TextToPdfTool";
+const PdfQuickTools = lazy(() => import("./PdfQuickTools"));
+const ImagePdfTools = lazy(() => import("./ImagePdfTools"));
+const PdfOrganizeMetadata = lazy(() => import("./PdfOrganizeMetadata"));
+const PdfCropTool = lazy(() => import("./PdfCropTool"));
+const PdfFormsTool = lazy(() => import("./PdfFormsTool"));
+const PdfAnnotateTool = lazy(() => import("./PdfAnnotateTool"));
+const PdfReaderTool = lazy(() => import("./PdfReaderTool"));
+const PdfExportTools = lazy(() => import("./PdfExportTools"));
+const PdfMarkupTool = lazy(() => import("./PdfMarkupTool"));
+const TextToPdfTool = lazy(() => import("./TextToPdfTool"));
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -596,16 +596,18 @@ export default function App() {
         {splitMessage && <p className="success" role="status">{splitMessage}</p>}
       </section>
 
-      <PdfQuickTools />
-      <ImagePdfTools />
-      <PdfOrganizeMetadata />
-      <PdfCropTool />
-      <PdfFormsTool />
-      <PdfAnnotateTool />
-      <PdfReaderTool />
-      <PdfExportTools />
-      <PdfMarkupTool />
-      <TextToPdfTool />
+      <Suspense fallback={<section className="panel" role="status">Loading PDF tools…</section>}>
+        <PdfQuickTools />
+        <ImagePdfTools />
+        <PdfOrganizeMetadata />
+        <PdfCropTool />
+        <PdfFormsTool />
+        <PdfAnnotateTool />
+        <PdfReaderTool />
+        <PdfExportTools />
+        <PdfMarkupTool />
+        <TextToPdfTool />
+      </Suspense>
 
       <details className="panel optional-panel">
         <summary>Customer account · Sign in, credits and payments</summary>
