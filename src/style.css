@@ -93,3 +93,6 @@ button:disabled{opacity:.72;background:#6b9f9b;border-color:#6b9f9b;color:#fff}
 .pdf-reader-panel .reader-controls{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin:12px 0}.pdf-reader-panel .reader-controls span{font-size:13px;font-weight:700;color:var(--navy);min-width:84px;text-align:center}.pdf-reader-panel .reader-zoom{margin-top:0}.reader-filename{font-size:13px;color:var(--muted)}.reader-canvas-wrap{max-height:75vh;overflow:auto;display:flex;justify-content:center;padding:12px;background:#e9eef5;border:1px solid var(--border);border-radius:12px}.reader-canvas-wrap canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 3px 14px rgba(15,23,42,.16)}
 
 .pdf-export-panel{border-top:4px solid #7c3aed}.pdf-export-panel select,.markup-panel select,.markup-panel input:not([type=file]){display:block;width:100%;max-width:560px;min-height:44px;margin:7px 0 14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font:inherit}.markup-panel{border-top:4px solid #d97706}
+
+
+.text-to-pdf-panel{border-top:4px solid #2563eb}.text-to-pdf-panel input[type=file]{margin-bottom:12px}.image-conversion-panel select{display:block;width:100%;max-width:560px;min-height:44px;margin:7px 0 14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font:inherit}
