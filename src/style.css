@@ -73,3 +73,5 @@ button:disabled{opacity:.72;background:#6b9f9b;border-color:#6b9f9b;color:#fff}
 .merge-panel input[type=file]{margin-bottom:12px}
 
 .split-panel{border-top:4px solid var(--teal-dark)}.split-panel input[type=file]{margin-bottom:12px}
+
+.quick-tools-panel{border-top:4px solid #0f766e}.quick-tools-panel select,.quick-tools-panel input:not([type=file]){display:block;width:100%;max-width:560px;min-height:44px;margin:7px 0 14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font:inherit}
