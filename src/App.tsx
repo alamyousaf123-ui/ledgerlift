@@ -390,7 +390,17 @@ export default function App() {
       )}
 
       <section className="panel tool-panel" id="invoice-tool">
-        <h2>PDF to Excel</h2>
+        <div className="tool-heading">
+          <span className="pdf-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 56" role="img" focusable="false">
+              <path d="M8 2h21l11 11v37a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#fee2e2" stroke="#dc2626" strokeWidth="2"/>
+              <path d="M29 2v11h11" fill="none" stroke="#dc2626" strokeWidth="2"/>
+              <path d="M11 32h26v12H11z" rx="2" fill="#dc2626"/>
+              <text x="24" y="41" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff">PDF</text>
+            </svg>
+          </span>
+          <div><h2>PDF to Excel</h2><p className="tool-subtitle">Upload your invoice and turn it into an Excel spreadsheet.</p></div>
+        </div>
         <p>Choose a PDF invoice to preview the invoice number, date, supplier, total and currency. Your first Excel export is free on this browser. No sign-up or payment card needed.</p>
         <p className="purchase-note">
           Your PDF is processed in your browser rather than uploaded to LedgerLift.
