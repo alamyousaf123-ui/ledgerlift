@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
 import * as XLSX from "xlsx";
 import { PDFDocument } from "pdf-lib";
+import JSZip from "jszip";
 import { extractInvoice } from "./extract";
 
 type InvoiceData = {
@@ -70,6 +71,9 @@ export default function App() {
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
   const [mergeBusy, setMergeBusy] = useState(false);
   const [mergeMessage, setMergeMessage] = useState("");
+  const [splitFile, setSplitFile] = useState<File | null>(null);
+  const [splitBusy, setSplitBusy] = useState(false);
+  const [splitMessage, setSplitMessage] = useState("");
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isInstalled, setIsInstalled] = useState(
@@ -308,6 +312,45 @@ export default function App() {
     }
   }
 
+  async function splitPdf() {
+    if (!splitFile || splitBusy) return;
+    setSplitBusy(true);
+    setSplitMessage("");
+    try {
+      const source = await PDFDocument.load(await splitFile.arrayBuffer());
+      const pageCount = source.getPageCount();
+      if (pageCount < 2) {
+        setSplitMessage("This PDF has only one page, so there is nothing to split.");
+        return;
+      }
+      const zip = new JSZip();
+      for (let index = 0; index < pageCount; index += 1) {
+        const part = await PDFDocument.create();
+        const [page] = await part.copyPages(source, [index]);
+        part.addPage(page);
+        const bytes = await part.save();
+        const safeBytes = new Uint8Array(bytes.byteLength);
+        safeBytes.set(bytes);
+        zip.file(`page-${String(index + 1).padStart(3, "0")}.pdf`, safeBytes);
+      }
+      const archive = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(archive);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "LedgerLift-split-pages.zip";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setSplitMessage(`Done — ${pageCount} individual PDF pages are in your ZIP file.`);
+      trackLedgerLiftEvent("pdf_split_completed", { page_count: pageCount });
+    } catch {
+      setSplitMessage("We couldn't split this file. Check that it is a valid, unencrypted PDF and try again.");
+    } finally {
+      setSplitBusy(false);
+    }
+  }
+
   async function convert() {
     if (!file) return;
 
@@ -511,6 +554,36 @@ export default function App() {
           {mergeBusy ? "Merging PDFs..." : "Merge and download PDF"}
         </button>
         {mergeMessage && <p className="success" role="status">{mergeMessage}</p>}
+      </section>
+
+      <section className="panel split-panel" id="split-pdf-tool">
+        <div className="tool-heading">
+          <span className="pdf-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 56" role="img" focusable="false">
+              <path d="M8 2h21l11 11v37a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4Z" fill="#fee2e2" stroke="#dc2626" strokeWidth="2"/>
+              <path d="M29 2v11h11" fill="none" stroke="#dc2626" strokeWidth="2"/>
+              <path d="M11 32h26v12H11z" fill="#dc2626"/>
+              <text x="24" y="41" textAnchor="middle" fontSize="9" fontWeight="700" fill="#fff">PDF</text>
+            </svg>
+          </span>
+          <div><h2>Split PDF</h2><p className="tool-subtitle">Turn a multi-page PDF into separate page files.</p></div>
+        </div>
+        <p>Choose a PDF with two or more pages. LedgerLift will create one PDF per page and package them into a ZIP file. Processing happens in your browser.</p>
+        <label className="field-label" htmlFor="split-pdf-file">Choose a PDF to split</label>
+        <input
+          id="split-pdf-file"
+          type="file"
+          accept="application/pdf,.pdf"
+          onChange={(event) => {
+            setSplitFile(event.target.files?.[0] ?? null);
+            setSplitMessage("");
+          }}
+        />
+        {splitFile && <p>Selected: {splitFile.name}</p>}
+        <button type="button" onClick={splitPdf} disabled={!splitFile || splitBusy}>
+          {splitBusy ? "Splitting PDF..." : "Split into individual pages"}
+        </button>
+        {splitMessage && <p className="success" role="status">{splitMessage}</p>}
       </section>
 
       <details className="panel optional-panel">
