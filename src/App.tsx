@@ -288,7 +288,9 @@ export default function App() {
         pages.forEach((page) => merged.addPage(page));
       }
       const output = await merged.save();
-      const blob = new Blob([output], { type: "application/pdf" });
+      const safeBytes = new Uint8Array(output.byteLength);
+      safeBytes.set(output);
+      const blob = new Blob([safeBytes.buffer], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
