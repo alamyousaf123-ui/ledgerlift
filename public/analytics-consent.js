@@ -1,5 +1,6 @@
 (() => {
   const GA_ID = "G-Z47TZR3MS6";
+  const GOOGLE_ADS_ID = "AW-18661049904";
   const CONSENT_KEY = "ledgerlift_analytics_consent_v1";
   const CONSENT_DATE_KEY = "ledgerlift_analytics_consent_at";
   const MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
@@ -67,6 +68,13 @@
     gtag("js", new Date());
     gtag("config", GA_ID, {
       send_page_view: true,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+    // Load the Google Ads destination through the same Google tag. Advertising
+    // storage remains denied unless the visitor separately grants it.
+    gtag("config", GOOGLE_ADS_ID, {
+      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false
     });
