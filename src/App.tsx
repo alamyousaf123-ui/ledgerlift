@@ -1,9 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createClient, type User } from "@supabase/supabase-js";
-import * as XLSX from "xlsx";
-import { PDFDocument } from "pdf-lib";
-import JSZip from "jszip";
-import { extractInvoice } from "./extract";
 const PdfQuickTools = lazy(() => import("./PdfQuickTools"));
 const ImagePdfTools = lazy(() => import("./ImagePdfTools"));
 const PdfOrganizeMetadata = lazy(() => import("./PdfOrganizeMetadata"));
@@ -294,6 +290,7 @@ export default function App() {
     setMergeBusy(true);
     setMergeMessage("");
     try {
+      const { PDFDocument } = await import("pdf-lib");
       const merged = await PDFDocument.create();
       for (const fileToMerge of mergeFiles) {
         const bytes = await fileToMerge.arrayBuffer();
@@ -327,6 +324,8 @@ export default function App() {
     setSplitBusy(true);
     setSplitMessage("");
     try {
+      const [{ PDFDocument }, JSZipModule] = await Promise.all([import("pdf-lib"), import("jszip")]);
+      const JSZip = JSZipModule.default;
       const source = await PDFDocument.load(await splitFile.arrayBuffer());
       const pageCount = source.getPageCount();
       if (pageCount < 2) {
@@ -369,6 +368,7 @@ export default function App() {
     setData(null);
 
     try {
+      const { extractInvoice } = await import("./extract");
       const result = await extractInvoice(file);
       setData(result);
       trackLedgerLiftEvent("invoice_conversion_completed", { file_type: "pdf" });
@@ -387,6 +387,7 @@ export default function App() {
     setError("");
 
     try {
+      const XLSX = await import("xlsx");
       const worksheet = XLSX.utils.json_to_sheet([data]);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
