@@ -71,7 +71,7 @@ export default function PdfOrganizeMetadata() {
     }
   }
 
-  return <section className="panel organise-panel" id="organise-pdf-tool">
+  return <><section className="panel organise-panel" id="organise-pdf-tool">
     <h2>Organise PDF pages</h2>
     <p>Rearrange every page by entering the page numbers in the order you want. For example, 3, 1, 2 moves page 3 to the front. Each page must appear exactly once.</p>
     <label className="field-label" htmlFor="organise-pdf-file">Choose a PDF to organise</label>
@@ -97,5 +97,5 @@ export default function PdfOrganizeMetadata() {
     <input id="pdf-keywords" type="text" value={keywords} onChange={(event) => setKeywords(event.target.value)} />
     <button type="button" disabled={!metaFile || metaBusy || ![title, author, subject, keywords].some((value) => value.trim())} onClick={updateMetadata}>{metaBusy ? "Updating..." : "Update PDF details"}</button>
     {metaMessage && <p className="success" role="status">{metaMessage}</p>}
-  </section>;
+  </section></>;
 }
