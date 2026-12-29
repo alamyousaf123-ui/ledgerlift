@@ -68,3 +68,6 @@ button:disabled{opacity:.72;background:#6b9f9b;border-color:#6b9f9b;color:#fff}
 .pdf-icon{display:grid;place-items:center;flex:0 0 54px;width:54px;height:60px;padding:7px;border-radius:12px;background:#fff1f2}
 .pdf-icon svg{display:block;width:40px;height:48px}
 @media(max-width:640px){.tool-heading{gap:12px}.pdf-icon{flex-basis:48px;width:48px;height:54px}.pdf-icon svg{width:36px;height:44px}}
+
+.merge-panel{border-top:4px solid var(--navy)}
+.merge-panel input[type=file]{margin-bottom:12px}
