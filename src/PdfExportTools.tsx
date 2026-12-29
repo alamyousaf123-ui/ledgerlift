@@ -39,12 +39,12 @@ export default function PdfExportTools() {
       }
       const base = file.name.replace(/\.pdf$/i, "") || "LedgerLift-export";
       if (format === "txt") {
-        saveBlob(new Blob([pages.map((p, i) => `--- Page ${i + 1} ---\\n${p}`).join("\\n\\n")], { type: "text/plain;charset=utf-8" }), base + ".txt");
+        saveBlob(new Blob([pages.map((p, i) => `--- Page ${i + 1} ---\n${p}`).join("\n\n")], { type: "text/plain;charset=utf-8" }), base + ".txt");
       } else if (format === "csv") {
         const rows = [["Page", "Extracted text"], ...pages.map((p, i) => [String(i + 1), p])];
-        saveBlob(new Blob([rows.map(row => row.map(csvCell).join(",")).join("\\r\\n")], { type: "text/csv;charset=utf-8" }), base + ".csv");
+        saveBlob(new Blob([rows.map(row => row.map(csvCell).join(",")).join("\\r\n")], { type: "text/csv;charset=utf-8" }), base + ".csv");
       } else if (format === "html") {
-        const body = pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p></section>`).join("\\n");
+        const body = pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p></section>`).join("\n");
         const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${base.replace(/</g, "&lt;")}</title><body><main>${body}</main></body></html>`;
         saveBlob(new Blob([html], { type: "text/html;charset=utf-8" }), base + ".html");
       } else if (format === "docx") {
