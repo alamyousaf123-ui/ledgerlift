@@ -1,0 +1,68 @@
+import { useState } from "react";
+import { PDFDocument } from "pdf-lib";
+import JSZip from "jszip";
+import * as pdfjsLib from "pdfjs-dist";
+
+pdfjsLib.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+
+function downloadBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+export default function ImagePdfTools() {
+  const [images, setImages] = useState<File[]>([]);
+  const [pdf, setPdf] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function imagesToPdf() {
+    if (!images.length || busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const doc = await PDFDocument.create();
+      for (const file of images) {
+        const bytes = await file.arrayBuffer();
+        const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+        const page = doc.addPage([image.width, image.height]);
+        page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+      }
+      downloadBlob(new Blob([await doc.save()], { type: "application/pdf" }), "LedgerLift-images.pdf");
+      setMessage("Your images have been combined into a PDF.");
+    } catch { setMessage("Use JPG or PNG images and try again."); }
+    finally { setBusy(false); }
+  }
+  async function pdfToImages() {
+    if (!pdf || busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const task = pdfjsLib.getDocument({ data: await pdf.arrayBuffer() });
+      const doc = await task.promise, zip = new JSZip();
+      for (let i = 1; i <= doc.numPages; i += 1) {
+        const page = await doc.getPage(i), viewport = page.getViewport({ scale: 1.7 });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Canvas unavailable");
+        await page.render({ canvasContext: context, viewport }).promise;
+        const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image export failed")), "image/jpeg", 0.9));
+        zip.file(`page-${String(i).padStart(3, "0")}.jpg`, blob);
+        canvas.width = 0; canvas.height = 0;
+      }
+      downloadBlob(await zip.generateAsync({ type: "blob" }), "LedgerLift-pages-as-JPG.zip");
+      setMessage(`Converted ${doc.numPages} pages to JPG images in a ZIP file.`);
+    } catch { setMessage("We couldn't convert this PDF. Check that it is a valid, unencrypted file."); }
+    finally { setBusy(false); }
+  }
+  return <section className="panel image-conversion-panel" id="image-conversion-tools">
+    <h2>PDF and image conversion</h2>
+    <p>Turn JPG or PNG images into a PDF, or export each PDF page as a high-quality JPG image. Processing happens in your browser.</p>
+    <label className="field-label" htmlFor="images-to-pdf">JPG or PNG images to PDF</label>
+    <input id="images-to-pdf" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple onChange={e => { setImages(Array.from(e.target.files ?? [])); setMessage(""); }} />
+    {images.length > 0 && <p>{images.length} image(s) selected.</p>}
+    <button type="button" disabled={!images.length || busy} onClick={imagesToPdf}>{busy ? "Working..." : "Convert images to PDF"}</button>
+    <label className="field-label" htmlFor="pdf-to-images">PDF to JPG images</label>
+    <input id="pdf-to-images" type="file" accept="application/pdf,.pdf" onChange={e => { setPdf(e.target.files?.[0] ?? null); setMessage(""); }} />
+    <button type="button" disabled={!pdf || busy} onClick={pdfToImages}>{busy ? "Working..." : "Convert PDF pages to JPG"}</button>
+    {message && <p className="success" role="status">{message}</p>}
+  </section>;
+}
