@@ -85,3 +85,6 @@ button:disabled{opacity:.72;background:#6b9f9b;border-color:#6b9f9b;color:#fff}
 
 
 .form-tool-panel{border-top:4px solid #7c3aed}.form-tool-panel input[type=text]{display:block;width:100%;max-width:560px;min-height:44px;margin:7px 0 14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font:inherit}.flatten-choice{display:flex;align-items:center;gap:9px;margin:14px 0;color:#334155;font-size:14px}
+
+
+.annotate-panel{border-top:4px solid #0891b2}.annotate-panel input[type=text],.annotate-panel input[type=number]{display:block;width:100%;max-width:560px;min-height:44px;margin:7px 0 14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font:inherit}
