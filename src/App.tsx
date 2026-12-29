@@ -359,6 +359,8 @@ export default function App() {
   return (
     <main className="app">
       <header className="header">
+        <div className="brand-mark" aria-label="LedgerLift">Ledger<span>Lift</span></div>
+        <p className="eyebrow">PDF INVOICE TO EXCEL CONVERTER</p>
         <h1>Turn PDF invoices into Excel — without retyping invoice details</h1>
         <p>Extract the invoice number, date, supplier, total and currency into a spreadsheet. Try your first Excel export free. No sign-up or payment card required.</p>
         <p className="purchase-note"><strong>Simple one-off pricing:</strong> 1 conversion £2.99 · 10 conversions £9.99 · 30 conversions £24.99. No monthly subscription.</p>
@@ -381,9 +383,20 @@ export default function App() {
         )}
         {isInstalled && <p className="install-note" role="status">LedgerLift is installed on this device.</p>}
               <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
+        <div className="benefit-strip" aria-label="Key benefits">
+          <span>First export free</span>
+          <span>Processed in your browser</span>
+          <span>No monthly subscription</span>
+        </div>
       </header>
 
-      <section className="panel" id="invoice-tool">
+      <section className="steps-panel" aria-label="How LedgerLift works">
+        <div><span className="step-number">1</span><strong>Choose your invoice</strong><p>Select a PDF from your device.</p></div>
+        <div><span className="step-number">2</span><strong>Preview the details</strong><p>Check the five key invoice fields.</p></div>
+        <div><span className="step-number">3</span><strong>Download Excel</strong><p>Export your first spreadsheet free.</p></div>
+      </section>
+
+      <section className="panel tool-panel" id="invoice-tool">
         <h2>PDF to Excel</h2>
         <p>Choose a PDF invoice to preview the invoice number, date, supplier, total and currency. Your first Excel export is free on this browser. No sign-up or payment card needed.</p>
         <p className="purchase-note">
