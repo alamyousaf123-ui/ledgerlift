@@ -77,6 +77,7 @@ function trackLedgerLiftEvent(eventName: string, params: Record<string, string |
 
 export default function App() {
   const [file, setFile] = useState<File | null>(null);
+  const [toolSearch, setToolSearch] = useState("");
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
   const [mergeBusy, setMergeBusy] = useState(false);
   const [mergeMessage, setMergeMessage] = useState("");
@@ -483,6 +484,78 @@ export default function App() {
         </div>
       </header>
 
+      <nav className="site-nav" aria-label="Main navigation">
+        <a className="nav-brand" href="#top" aria-label="LedgerLift home">Ledger<span>Lift</span></a>
+        <div className="nav-links">
+          <a href="#all-tools">All tools</a>
+          <a href="#invoice-tool">Invoice to Excel</a>
+          <a href="#customer-account">Pricing & account</a>
+        </div>
+        <a className="nav-cta" href="#all-tools">Find a tool</a>
+      </nav>
+
+      <section className="hero-search" id="top">
+        <p className="eyebrow">YOUR EVERYDAY PDF WORKSPACE</p>
+        <h1>Everything you need to work with documents</h1>
+        <p>Convert, organise and edit PDFs in one simple place. Choose a popular tool or search for exactly what you need.</p>
+        <label className="tool-search-label" htmlFor="tool-search">What would you like to do?</label>
+        <div className="tool-search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="tool-search" type="search" value={toolSearch} onChange={(event) => setToolSearch(event.target.value)} placeholder="Search tools, e.g. merge PDF, PDF to Word..." autoComplete="off" />
+          {toolSearch && <button type="button" className="clear-search" onClick={() => setToolSearch("")} aria-label="Clear search">×</button>}
+        </div>
+        <div className="hero-trust">
+          <span>✓ First invoice export free</span><span>✓ No monthly subscription</span><span>✓ Files processed in your browser for supported tools</span>
+        </div>
+      </section>
+
+      <section className="tool-directory" id="all-tools" aria-labelledby="tool-directory-title">
+        <div className="directory-heading">
+          <div><p className="eyebrow">EXPLORE LEDGERLIFT</p><h2 id="tool-directory-title">Find the right tool for the job</h2><p>Pick a tool below to jump straight to it. Search matches tool names and common tasks.</p></div>
+          <a href="#customer-account" className="directory-pricing-link">View pricing →</a>
+        </div>
+        {(() => {
+          const tools = [
+            {name:"PDF to Excel",desc:"Extract invoice details into a spreadsheet.",href:"#invoice-tool",category:"Popular",keywords:"invoice convert excel xlsx spreadsheet data extraction"},
+            {name:"Merge PDF",desc:"Combine multiple PDFs into one file.",href:"#merge-pdf-tool",category:"Popular",keywords:"join combine merge documents"},
+            {name:"Split PDF",desc:"Separate a PDF into individual pages.",href:"#split-pdf-tool",category:"Popular",keywords:"separate divide pages extract"},
+            {name:"PDF to Word, PowerPoint and more",desc:"Export PDF text to DOCX, PPTX, TXT, CSV, HTML or RTF.",href:"#pdf-export-tools",category:"Convert",keywords:"word docx powerpoint pptx text csv html rtf"},
+            {name:"Excel or CSV to PDF",desc:"Turn a spreadsheet worksheet into a PDF.",href:"#spreadsheet-to-pdf-tool",category:"Convert",keywords:"xlsx xls csv spreadsheet pdf"},
+            {name:"Text or CSV to PDF",desc:"Create a paginated PDF from text or CSV.",href:"#text-to-pdf-tool",category:"Convert",keywords:"txt csv text document pdf"},
+            {name:"Images to PDF and PDF to images",desc:"Convert images into a PDF or export PDF pages as JPG/PNG.",href:"#image-conversion-tools",category:"Convert",keywords:"jpg jpeg png webp gif bmp avif image photo"},
+            {name:"OCR scanned PDF",desc:"Recognise text in scanned PDF pages.",href:"#pdf-ocr-tool",category:"Convert",keywords:"ocr scan scanned recognise text"},
+            {name:"Rotate, extract, delete and watermark pages",desc:"Make quick changes to selected PDF pages.",href:"#pdf-page-tools",category:"Organise",keywords:"rotate remove delete extract watermark page number"},
+            {name:"Reorder PDF pages",desc:"Change the order of pages in a PDF.",href:"#organise-pdf-tool",category:"Organise",keywords:"reorder arrange move pages"},
+            {name:"Crop PDF",desc:"Trim page edges and margins.",href:"#pdf-crop-tool",category:"Organise",keywords:"crop trim margins"},
+            {name:"Edit PDF metadata",desc:"Update title, author, subject and keywords.",href:"#pdf-metadata-tool",category:"Organise",keywords:"metadata title author subject keywords"},
+            {name:"Read and preview PDF",desc:"Open and browse PDF pages in your browser.",href:"#pdf-reader-tool",category:"Edit",keywords:"read view preview open"},
+            {name:"Fill PDF forms",desc:"Complete supported form fields and checkboxes.",href:"#pdf-forms-tool",category:"Edit",keywords:"fill form fields checkbox"},
+            {name:"Annotate PDF",desc:"Add text annotations to a PDF.",href:"#pdf-annotate-tool",category:"Edit",keywords:"comment note annotation text"},
+            {name:"Highlight and mark up PDF",desc:"Add highlights, lines and visual shapes.",href:"#pdf-markup-tool",category:"Edit",keywords:"highlight underline strike markup draw"},
+            {name:"Optimise PDF",desc:"Re-save PDFs with structural optimisation.",href:"#pdf-optimise",category:"Edit",keywords:"compress optimise optimize smaller size"}
+          ];
+          const q = toolSearch.trim().toLowerCase();
+          const visible = tools.filter(tool => !q || (tool.name+" "+tool.desc+" "+tool.keywords+" "+tool.category).toLowerCase().includes(q));
+          const groups = ["Popular","Convert","Organise","Edit"];
+          return <div className="tool-directory-results" aria-live="polite">
+            {groups.map(group => {
+              const matches = visible.filter(tool => tool.category === group);
+              if (!matches.length) return null;
+              return <div className="tool-category" key={group}>
+                <h3>{group === "Popular" ? "Popular tools" : group === "Organise" ? "Organise pages and files" : group === "Edit" ? "Edit and improve PDFs" : "Convert files"}</h3>
+                <div className="tool-card-grid">{matches.map(tool => <a className="tool-card" href={tool.href} key={tool.name}>
+                  <span className="tool-card-icon" aria-hidden="true">{group === "Popular" ? "✦" : group === "Convert" ? "⇄" : group === "Organise" ? "▤" : "✎"}</span>
+                  <span className="tool-card-copy"><strong>{tool.name}</strong><small>{tool.desc}</small></span>
+                  <span className="tool-card-arrow" aria-hidden="true">↗</span>
+                </a>)}</div>
+              </div>;
+            })}
+            {visible.length === 0 && <div className="no-tool-results"><strong>No matching tool found.</strong><p>Try a different word, such as “convert”, “rotate”, “image” or “Excel”.</p><button type="button" onClick={() => setToolSearch("")}>Show all tools</button></div>}
+            <p className="tool-result-count">{visible.length} {visible.length === 1 ? "tool" : "tools"} found</p>
+          </div>;
+        })()}
+      </section>
+
       <section className="steps-panel" aria-label="How LedgerLift works">
         <div><span className="step-number">1</span><strong>Choose your invoice</strong><p>Select a PDF from your device.</p></div>
         <div><span className="step-number">2</span><strong>Preview the details</strong><p>Check the five key invoice fields.</p></div>
@@ -633,7 +706,7 @@ export default function App() {
         <SpreadsheetToPdfTool />
       </Suspense>
 
-      <details className="panel optional-panel">
+      <details className="panel optional-panel account-panel" id="customer-account">
         <summary>Customer account · Sign in, credits and payments</summary>
 
         {!supabase ? (
