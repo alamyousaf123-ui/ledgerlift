@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { PDFDocument } from "pdf-lib";
 
 type Position = "left" | "center" | "right";
@@ -26,7 +26,7 @@ export default function PdfSignTool() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  function point(event: React.PointerEvent<HTMLCanvasElement>) {
+  function point(event: PointerEvent<HTMLCanvasElement>) {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const bounds = canvas.getBoundingClientRect();
