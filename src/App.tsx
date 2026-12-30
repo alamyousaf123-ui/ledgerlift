@@ -232,6 +232,33 @@ export default function App() {
     return () => window.removeEventListener("focus", handleWindowFocus);
   }, []);
 
+  async function consumeRegisterCredit() {
+    if (!user || !supabase) {
+      throw new Error("Please sign in and use a conversion credit to download the bulk invoice register.");
+    }
+    if (credits === null || credits < 1) {
+      throw new Error("You need at least 1 conversion credit. Choose a one-off credit pack above.");
+    }
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session?.access_token) {
+      throw new Error("Your login session has expired. Please sign in again.");
+    }
+    const response = await fetch("/api/consume-credit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${sessionData.session.access_token}`,
+      },
+      body: JSON.stringify({ requestId: crypto.randomUUID() }),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) {
+      if (typeof result.balance === "number") setCredits(result.balance);
+      throw new Error(result.error || "We couldn't use your credit. Please try again.");
+    }
+    setCredits(Number(result.balance));
+  }
+
   async function signIn() {
     if (!supabase) {
       setAuthMessage("Customer accounts are not configured yet.");
@@ -711,7 +738,7 @@ export default function App() {
         <PdfMarkupTool />
         <TextToPdfTool />
         <SpreadsheetToPdfTool />
-        <InvoiceRegisterTool />
+        <InvoiceRegisterTool onConsumeCredit={consumeRegisterCredit} />
       </Suspense>
 
       <details className="panel optional-panel account-panel" id="customer-account">
