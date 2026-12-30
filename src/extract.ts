@@ -390,8 +390,8 @@ export async function extractInvoice(file: File): Promise<InvoiceData> {
     supplier: findSupplier(lines),
     total: findTotal(lines),
     currency: findCurrency(fullText),
-    netAmount: findLabeledAmount(lines, [/\\b(?:net amount|net total|subtotal|sub-total|sub total)\\b/i]),
-    vatAmount: findLabeledAmount(lines, [/\\b(?:vat amount|total vat|vat total|tax amount|sales tax)\\b/i]),
+    netAmount: findLabeledAmount(lines, [/\b(?:net amount|net total|subtotal|sub-total|sub total)\b/i]),
+    vatAmount: findLabeledAmount(lines, [/\b(?:vat amount|total vat|vat total|tax amount|sales tax)\b/i]),
     vatRate: findVatRate(lines),
   };
 }
