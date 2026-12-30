@@ -9,6 +9,7 @@ const PdfAnnotateTool = lazy(() => import("./PdfAnnotateTool"));
 const PdfReaderTool = lazy(() => import("./PdfReaderTool"));
 const PdfExportTools = lazy(() => import("./PdfExportTools"));
 const PdfOcrTool = lazy(() => import("./PdfOcrTool"));
+const PdfOptimizeTool = lazy(() => import("./PdfOptimizeTool"));
 const PdfMarkupTool = lazy(() => import("./PdfMarkupTool"));
 const TextToPdfTool = lazy(() => import("./TextToPdfTool"));
 
@@ -608,6 +609,7 @@ export default function App() {
         <PdfReaderTool />
         <PdfExportTools />
         <PdfOcrTool />
+        <PdfOptimizeTool />
         <PdfMarkupTool />
         <TextToPdfTool />
       </Suspense>
