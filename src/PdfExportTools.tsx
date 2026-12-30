@@ -62,8 +62,8 @@ export default function PdfExportTools() {
         const rows = [["Page", "Extracted text"], ...pages.map((p, i) => [String(i + 1), p])];
         saveBlob(new Blob([rows.map(row => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), base + ".csv");
       } else if (format === "html") {
-        const body = pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p></section>`).join("\n");
-        const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${base.replace(/</g, "&lt;")}</title><body><main>${body}</main></body></html>`;
+        const body = pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><p>${htmlEscape(p)}</p></section>`).join("\n");
+        const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${htmlEscape(base)}</title><body><main>${body}</main></body></html>`;
         saveBlob(new Blob([html], { type: "text/html;charset=utf-8" }), base + ".html");
       } else if (format === "rtf") {
         const body = pages.map((page, index) => `{\\b Page ${index + 1}}\\par\\par ${rtfText(page)}\\par\\par`).join("\n");
