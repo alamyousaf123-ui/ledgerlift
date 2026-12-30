@@ -217,13 +217,13 @@ function findTotal(lines: string[]): string {
 }
 
 function findLabeledAmount(lines: string[], labels: RegExp[]): string {
-  const money = /(?:£|€|\\$|GBP|EUR|USD)?\\s*([0-9]{1,3}(?:[, ][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))/i;
+  const money = /(?:£|€|\$|GBP|EUR|USD)?\s*([0-9]{1,3}(?:[, ][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))/i;
   for (const label of labels) {
     for (const line of lines) {
       if (!label.test(line)) continue;
       const remainder = line.replace(label, "");
       const match = remainder.match(money);
-      if (match) return match[1].replace(/[ ,]/g, "").replace(/,(?=\\d{2}$)/, ".");
+      if (match) return match[1].replace(/[ ,]/g, "").replace(/,(?=\d{2}$)/, ".");
     }
   }
   return "Not found";
@@ -231,8 +231,8 @@ function findLabeledAmount(lines: string[], labels: RegExp[]): string {
 
 function findVatRate(lines: string[]): string {
   for (const line of lines) {
-    if (/\\b(?:vat|tax)\\b/i.test(line)) {
-      const match = line.match(/\\b(\\d{1,2}(?:\\.\\d{1,2})?)\\s*%/);
+    if (/\b(?:vat|tax)\b/i.test(line)) {
+      const match = line.match(/\b(\d{1,2}(?:\.\d{1,2})?)\s*%/);
       if (match) return match[1] + "%";
     }
   }
