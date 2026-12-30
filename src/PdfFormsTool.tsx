@@ -75,7 +75,7 @@ export default function PdfFormsTool() {
        <p className="purchase-note">This field type is not editable yet.</p>}
     </div>)}
     {fields.length > 0 && <label className="flatten-choice"><input type="checkbox" checked={flatten} onChange={(event) => setFlatten(event.target.checked)} /> Flatten supported form fields after filling</label>}
-    <button type="button" disabled={!file || !fields.length || busy || fields.some((field) => field.kind === "unsupported")} onClick={saveForm}>{busy ? "Filling form..." : "Fill and download PDF"}</button>
+    <button type="button" disabled={!file || !fields.some((field) => field.kind !== "unsupported") || busy} onClick={saveForm}>{busy ? "Filling form..." : "Fill and download PDF"}</button>
     {message && <p className="success" role="status">{message}</p>}
   </section>;
 }
