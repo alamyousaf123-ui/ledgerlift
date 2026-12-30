@@ -10,6 +10,31 @@ function downloadBlob(blob: Blob, name: string) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+async function embedImage(doc: PDFDocument, file: File) {
+  const bytes = await file.arrayBuffer();
+  if (file.type === "image/png") return doc.embedPng(bytes);
+  if (file.type === "image/jpeg" || file.type === "image/jpg") return doc.embedJpg(bytes);
+
+  // Convert browser-decodable image formats (for example WebP, GIF and BMP)
+  // to JPEG before embedding, because pdf-lib only embeds PNG and JPEG.
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Image conversion is unavailable");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Image conversion failed")), "image/jpeg", 0.92)
+    );
+    return doc.embedJpg(await blob.arrayBuffer());
+  } finally {
+    bitmap.close();
+  }
+}
 export default function ImagePdfTools() {
   const [images, setImages] = useState<File[]>([]);
   const [pdf, setPdf] = useState<File | null>(null);
@@ -23,7 +48,7 @@ export default function ImagePdfTools() {
       const doc = await PDFDocument.create();
       for (const file of images) {
         const bytes = await file.arrayBuffer();
-        const image = file.type === "image/png" ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+        const image = await embedImage(doc, file);
         const page = doc.addPage([image.width, image.height]);
         page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
       }
@@ -32,7 +57,7 @@ export default function ImagePdfTools() {
       safeBytes.set(output);
       downloadBlob(new Blob([safeBytes.buffer], { type: "application/pdf" }), "LedgerLift-images.pdf");
       setMessage("Your images have been combined into a PDF.");
-    } catch { setMessage("Use JPG or PNG images and try again."); }
+    } catch { setMessage("One or more images could not be opened. Try JPG or PNG, or another format supported by your browser."); }
     finally { setBusy(false); }
   }
   async function pdfToImages() {
@@ -59,9 +84,9 @@ export default function ImagePdfTools() {
   }
   return <section className="panel image-conversion-panel" id="image-conversion-tools">
     <h2>PDF and image conversion</h2>
-    <p>Turn JPG or PNG images into a PDF, or export each PDF page as a high-quality JPG image. Processing happens in your browser.</p>
+    <p>Combine JPG, PNG and other image formats your browser can decode into a PDF, or export each PDF page as a high-quality JPG or PNG. Other image formats are converted to JPEG for PDF embedding, so transparent areas become white. Processing happens in your browser.</p>
     <label className="field-label" htmlFor="images-to-pdf">JPG or PNG images to PDF</label>
-    <input id="images-to-pdf" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple onChange={e => { setImages(Array.from(e.target.files ?? [])); setMessage(""); }} />
+    <input id="images-to-pdf" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif" multiple onChange={e => { setImages(Array.from(e.target.files ?? [])); setMessage(""); }} />
     {images.length > 0 && <p>{images.length} image(s) selected.</p>}
     <button type="button" disabled={!images.length || busy} onClick={imagesToPdf}>{busy ? "Working..." : "Convert images to PDF"}</button>
     <label className="field-label" htmlFor="pdf-image-format">Image output format</label>
