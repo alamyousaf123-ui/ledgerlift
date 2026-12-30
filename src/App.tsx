@@ -16,6 +16,7 @@ const PdfMarkupTool = lazy(() => import("./PdfMarkupTool"));
 const TextToPdfTool = lazy(() => import("./TextToPdfTool"));
 const SpreadsheetToPdfTool = lazy(() => import("./SpreadsheetToPdfTool"));
 const InvoiceRegisterTool = lazy(() => import("./InvoiceRegisterTool"));
+const BankStatementTool = lazy(() => import("./BankStatementTool"));
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -536,6 +537,7 @@ export default function App() {
           const tools = [
             {name:"PDF to Excel",desc:"Extract invoice details into a spreadsheet.",href:"#invoice-tool",category:"Popular",keywords:"invoice convert excel xlsx spreadsheet data extraction"},
             {name:"Bulk invoice register",desc:"Extract multiple PDF invoices into one Excel register.",href:"#invoice-register-tool",category:"Popular",keywords:"bulk invoice register accounts payable bookkeeping supplier finance batch VAT"},
+            {name:"Bank statement to Excel",desc:"Organise bank transactions into a reviewable spreadsheet.",href:"#bank-statement-tool",category:"Finance",keywords:"bank statement csv excel transactions money in out reconciliation"},
             {name:"Merge PDF",desc:"Combine multiple PDFs into one file.",href:"#merge-pdf-tool",category:"Popular",keywords:"join combine merge documents"},
             {name:"Split PDF",desc:"Separate a PDF into individual pages.",href:"#split-pdf-tool",category:"Popular",keywords:"separate divide pages extract"},
             {name:"PDF to Word, PowerPoint and more",desc:"Export PDF text to DOCX, PPTX, TXT, CSV, HTML or RTF.",href:"#pdf-export-tools",category:"Convert",keywords:"word docx powerpoint pptx text csv html rtf"},
@@ -739,6 +741,7 @@ export default function App() {
         <TextToPdfTool />
         <SpreadsheetToPdfTool />
         <InvoiceRegisterTool onConsumeCredit={consumeRegisterCredit} />
+        <BankStatementTool onConsumeCredit={consumeRegisterCredit} />
       </Suspense>
 
       <details className="panel optional-panel account-panel" id="customer-account">
