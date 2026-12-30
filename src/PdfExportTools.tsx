@@ -17,7 +17,17 @@ function saveBlob(blob: Blob, filename: string) {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function csvCell(value: string) { return '"' + value.replace(/"/g, '""') + '"'; }\nfunction rtfText(value: string) {\n  return Array.from(value).map((character) => {\n    const code = character.codePointAt(0) ?? 32;\n    if (character === "\\\\" || character === "{" || character === "}") return "\\\\" + character;\n    if (character === "\\n") return "\\\\line ";\n    if (code >= 32 && code <= 126) return character;\n    const units = character.length === 2 ? [character.charCodeAt(0), character.charCodeAt(1)] : [character.charCodeAt(0)];\n    return units.map((unit) => `\\\\u${unit > 32767 ? unit - 65536 : unit}?`).join("");\n  }).join("");\n}
+function csvCell(value: string) { return '"' + value.replace(/"/g, '""') + '"'; }
+function rtfText(value: string) {
+  return Array.from(value).map((character) => {
+    const code = character.codePointAt(0) ?? 32;
+    if (character === "\\" || character === "{" || character === "}") return "\\" + character;
+    if (character === "\n") return "\\line ";
+    if (code >= 32 && code <= 126) return character;
+    const units = character.length === 2 ? [character.charCodeAt(0), character.charCodeAt(1)] : [character.charCodeAt(0)];
+    return units.map((unit) => "\\u" + (unit > 32767 ? unit - 65536 : unit) + "?").join("");
+  }).join("");
+}
 
 export default function PdfExportTools() {
   const [file, setFile] = useState<File | null>(null);
@@ -47,7 +57,11 @@ export default function PdfExportTools() {
         const body = pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p></section>`).join("\n");
         const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${base.replace(/</g, "&lt;")}</title><body><main>${body}</main></body></html>`;
         saveBlob(new Blob([html], { type: "text/html;charset=utf-8" }), base + ".html");
-      } else if (format === "rtf") {\n        const body = pages.map((page, index) => `{\\\\b Page ${index + 1}}\\\\par\\\\par ${rtfText(page)}\\\\par\\\\par`).join("\\n");\n        const rtf = `{\\\\rtf1\\\\ansi\\\\deff0 {\\\\fonttbl{\\\\f0 Arial;}}\\\\f0\\\\fs22 ${body}}`;\n        saveBlob(new Blob([rtf], { type: "application/rtf;charset=utf-8" }), base + ".rtf");\n      } else if (format === "docx") {
+      } else if (format === "rtf") {
+        const body = pages.map((page, index) => `{\\b Page ${index + 1}}\\par\\par ${rtfText(page)}\\par\\par`).join("\n");
+        const rtf = `{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Arial;}}\\f0\\fs22 ${body}}`;
+        saveBlob(new Blob([rtf], { type: "application/rtf;charset=utf-8" }), base + ".rtf");
+      } else if (format === "docx") {
         const children = pages.flatMap((p, i) => [new Paragraph({ text: `Page ${i + 1}`, heading: HeadingLevel.HEADING_1 }), new Paragraph(p || "[No selectable text on this page]")]);
         const doc = new Document({ sections: [{ children }] });
         saveBlob(await Packer.toBlob(doc), base + ".docx");
@@ -77,7 +91,8 @@ export default function PdfExportTools() {
     <select id="pdf-export-format" value={format} onChange={event => setFormat(event.target.value as OutputType)}>
       <option value="docx">Microsoft Word (.docx)</option>
       <option value="pptx">PowerPoint (.pptx)</option>
-      <option value="rtf">Rich Text Format (.rtf)</option>\n      <option value="txt">Plain text (.txt)</option>
+      <option value="rtf">Rich Text Format (.rtf)</option>
+      <option value="txt">Plain text (.txt)</option>
       <option value="csv">CSV spreadsheet (.csv)</option>
       <option value="html">HTML webpage (.html)</option>
     </select>
