@@ -96,3 +96,52 @@ button:disabled{opacity:.72;background:#6b9f9b;border-color:#6b9f9b;color:#fff}
 
 
 .text-to-pdf-panel{border-top:4px solid #2563eb}.text-to-pdf-panel input[type=file]{margin-bottom:12px}.image-conversion-panel select{display:block;width:100%;max-width:560px;min-height:44px;margin:7px 0 14px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#1e293b;font:inherit}
+
+
+/* Consistent PDF document icons for every secondary PDF tool section. */
+.quick-tools-panel>h2:first-child::before,
+.image-conversion-panel>h2:first-child::before,
+.organise-panel>h2:first-child::before,
+.metadata-panel>h2:first-child::before,
+.crop-panel>h2:first-child::before,
+.form-tool-panel>h2:first-child::before,
+.annotate-panel>h2:first-child::before,
+.pdf-reader-panel>h2:first-child::before,
+.pdf-export-panel>h2:first-child::before,
+.markup-panel>h2:first-child::before,
+.text-to-pdf-panel>h2:first-child::before{
+  content:"PDF";
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  vertical-align:middle;
+  width:42px;
+  height:46px;
+  margin:0 12px 3px 0;
+  padding-top:12px;
+  border:2px solid #dc2626;
+  border-radius:6px;
+  background:linear-gradient(135deg,#fff 0 72%,#fecaca 72% 100%);
+  color:#dc2626;
+  font-size:10px;
+  font-weight:800;
+  line-height:1;
+  letter-spacing:.2px;
+  box-shadow:0 2px 5px rgba(127,29,29,.08);
+}
+@media(max-width:640px){
+  .quick-tools-panel>h2:first-child::before,
+  .image-conversion-panel>h2:first-child::before,
+  .organise-panel>h2:first-child::before,
+  .metadata-panel>h2:first-child::before,
+  .crop-panel>h2:first-child::before,
+  .form-tool-panel>h2:first-child::before,
+  .annotate-panel>h2:first-child::before,
+  .pdf-reader-panel>h2:first-child::before,
+  .pdf-export-panel>h2:first-child::before,
+  .markup-panel>h2:first-child::before,
+  .text-to-pdf-panel>h2:first-child::before{
+    width:36px;height:40px;margin-right:9px;font-size:9px;
+  }
+}
