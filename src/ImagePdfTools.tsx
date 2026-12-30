@@ -47,7 +47,6 @@ export default function ImagePdfTools() {
     try {
       const doc = await PDFDocument.create();
       for (const file of images) {
-        const bytes = await file.arrayBuffer();
         const image = await embedImage(doc, file);
         const page = doc.addPage([image.width, image.height]);
         page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
