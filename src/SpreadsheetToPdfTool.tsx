@@ -24,7 +24,7 @@ function wrapCell(value: string, maxChars: number, maxLines = 3) {
     if (candidate.length <= maxChars) line = candidate;
     else {
       if (line) lines.push(line);
-      line = word.length > maxChars ? word.slice(0, maxChars) : word;
+      line = word.length > maxChars ? word.slice(0, Math.max(1, maxChars - 1)) + "…" : word;
     }
   }
   if (line) lines.push(line);
@@ -72,23 +72,30 @@ export default function SpreadsheetToPdfTool() {
       const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
       const pageW = 841.89, pageH = 595.28, margin = 28;
       const usableW = pageW - margin * 2;
-      const columnCount = Math.max(1, Math.min(12, ...rows.map(row => row.length)));
+      const columnCount = Math.max(1, Math.min(12, ...[rows.reduce((widest, row) => Math.max(widest, row.length), 0)]));
       const colW = usableW / columnCount;
       const fontSize = columnCount > 8 ? 6 : columnCount > 5 ? 7 : 8;
       const maxChars = Math.max(5, Math.floor(colW / (fontSize * 0.52)));
       let page = pdf.addPage([pageW, pageH]);
       let y = pageH - margin;
-      page.drawText(file?.name.slice(0, 100) ?? "Spreadsheet", {
-        x: margin, y, size: 13, font: bold, color: rgb(0.12, 0.18, 0.3)
-      });
-      y -= 25;
+      const drawTitle = () => {
+        page.drawText(file?.name.slice(0, 100) ?? "Spreadsheet", {
+          x: margin, y, size: 13, font: bold, color: rgb(0.12, 0.18, 0.3)
+        });
+        y -= 25;
+      };
+      const cellsFor = (row: string[]) => Array.from({ length: columnCount }, (_, index) => row[index] ?? "");
       const drawRow = (row: string[], header: boolean) => {
-        const cells = Array.from({ length: columnCount }, (_, index) => row[index] ?? "");
+        const cells = cellsFor(row);
         const wrapped = cells.map(cell => wrapCell(cell, maxChars));
         const rowH = Math.max(20, ...wrapped.map(lines => lines.length * (fontSize + 2) + 8));
         if (y - rowH < margin) {
           page = pdf.addPage([pageW, pageH]);
           y = pageH - margin;
+          if (!header) {
+            drawTitle();
+            drawRow(rows[0], true);
+          }
         }
         cells.forEach((_, index) => {
           const x = margin + index * colW;
@@ -107,6 +114,7 @@ export default function SpreadsheetToPdfTool() {
         });
         y -= rowH;
       };
+      drawTitle();
       rows.forEach((row, index) => drawRow(row, index === 0));
       downloadPdf(await pdf.save());
       setMessage(`Converted ${rows.length} rows from “${sheet}” into a PDF. Basic cell values are retained; formulas, styling, charts, images and exact print layout are not.`);
