@@ -10,6 +10,7 @@ const PdfReaderTool = lazy(() => import("./PdfReaderTool"));
 const PdfExportTools = lazy(() => import("./PdfExportTools"));
 const PdfOcrTool = lazy(() => import("./PdfOcrTool"));
 const PdfOptimizeTool = lazy(() => import("./PdfOptimizeTool"));
+const PdfSignTool = lazy(() => import("./PdfSignTool"));
 const PdfMarkupTool = lazy(() => import("./PdfMarkupTool"));
 const TextToPdfTool = lazy(() => import("./TextToPdfTool"));
 const SpreadsheetToPdfTool = lazy(() => import("./SpreadsheetToPdfTool"));
@@ -520,7 +521,8 @@ export default function App() {
             {name:"Fill PDF forms",desc:"Complete supported form fields and checkboxes.",href:"#pdf-form-filler",category:"Edit",keywords:"fill form fields checkbox"},
             {name:"Annotate PDF",desc:"Add text annotations to a PDF.",href:"#pdf-annotate-tool",category:"Edit",keywords:"comment note annotation text"},
             {name:"Highlight and mark up PDF",desc:"Add highlights, lines and visual shapes.",href:"#pdf-markup-tool",category:"Edit",keywords:"highlight underline strike markup draw"},
-            {name:"Optimise PDF",desc:"Re-save PDFs with structural optimisation.",href:"#pdf-optimise",category:"Edit",keywords:"compress optimise optimize smaller size"}
+            {name:"Optimise PDF",desc:"Re-save PDFs with structural optimisation.",href:"#pdf-optimise",category:"Edit",keywords:"compress optimise optimize smaller size"},
+            {name:"Sign PDF",desc:"Add a drawn signature to a selected page.",href:"#pdf-sign-tool",category:"Edit",keywords:"sign signature e-sign electronic signing"}
           ];
           const q = toolSearch.trim().toLowerCase();
           const visible = tools.filter(tool => !q || (tool.name+" "+tool.desc+" "+tool.keywords+" "+tool.category).toLowerCase().includes(q));
@@ -700,6 +702,7 @@ export default function App() {
         <PdfExportTools />
         <PdfOcrTool />
         <PdfOptimizeTool />
+        <PdfSignTool />
         <PdfMarkupTool />
         <TextToPdfTool />
         <SpreadsheetToPdfTool />
