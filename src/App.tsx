@@ -12,6 +12,7 @@ const PdfOcrTool = lazy(() => import("./PdfOcrTool"));
 const PdfOptimizeTool = lazy(() => import("./PdfOptimizeTool"));
 const PdfMarkupTool = lazy(() => import("./PdfMarkupTool"));
 const TextToPdfTool = lazy(() => import("./TextToPdfTool"));
+const SpreadsheetToPdfTool = lazy(() => import("./SpreadsheetToPdfTool"));
 
 type InvoiceData = {
   invoiceNumber: string;
@@ -612,6 +613,7 @@ export default function App() {
         <PdfOptimizeTool />
         <PdfMarkupTool />
         <TextToPdfTool />
+        <SpreadsheetToPdfTool />
       </Suspense>
 
       <details className="panel optional-panel">
