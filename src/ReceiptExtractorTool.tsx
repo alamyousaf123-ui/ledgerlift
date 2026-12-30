@@ -1,0 +1,76 @@
+import { useState } from "react";
+import { extractInvoice } from "./extract";
+import * as XLSX from "xlsx";
+
+type Receipt = { fileName: string; merchant: string; date: string; reference: string; total: string; currency: string; review: string };
+
+export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCredit: () => Promise<void> }) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [rows, setRows] = useState<Receipt[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+
+  async function extractReceipts() {
+    if (!files.length || busy) return;
+    setBusy(true); setRows([]); setMessage("");
+    const results: Receipt[] = [];
+    try {
+      for (const file of files) {
+        try {
+          const data = await extractInvoice(file);
+          results.push({
+            fileName: file.name,
+            merchant: data.supplier,
+            date: data.invoiceDate,
+            reference: data.invoiceNumber,
+            total: data.total,
+            currency: data.currency,
+            review: [data.supplier, data.invoiceDate, data.total].every(v => v && v !== "Not found") ? "Review" : "Needs review",
+          });
+        } catch {
+          results.push({ fileName: file.name, merchant: "Not found", date: "Not found", reference: "Not found", total: "Not found", currency: "Not found", review: "Could not read" });
+        }
+        setRows([...results]);
+      }
+      setMessage(`Processed ${results.length} receipt or invoice file(s). Verify each value against the original.`);
+    } finally { setBusy(false); }
+  }
+
+  async function exportReceipts() {
+    if (!rows.length || busy) return;
+    setBusy(true); setMessage("");
+    try {
+      await onConsumeCredit();
+      const sheet = XLSX.utils.json_to_sheet(rows.map(row => ({
+        "Source file": row.fileName, "Merchant / supplier": row.merchant,
+        "Date": row.date, "Receipt / invoice reference": row.reference,
+        "Total as printed": row.total, "Currency": row.currency, "Review status": row.review,
+      })));
+      const book = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(book, sheet, "Receipts");
+      XLSX.writeFile(book, "LedgerLift-receipts.xlsx");
+      setMessage("Receipt register exported. One credit was used. Check the results against the originals.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Export could not be authorised.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <section className="panel" id="receipt-extractor-tool">
+      <p className="eyebrow">FINANCE WORKSPACE</p>
+      <h2>Receipt and expense extraction</h2>
+      <p>Extract merchant or supplier, date, reference, total and currency from PDF receipts and invoices. Batch-process several documents into one Excel expense register.</p>
+      <p><strong>Privacy:</strong> supported documents are processed in your browser.</p>
+      <label htmlFor="receipt-files">Choose receipt or invoice PDFs</label>
+      <input id="receipt-files" type="file" accept="application/pdf,.pdf" multiple onChange={event => { setFiles(Array.from(event.target.files ?? [])); setRows([]); setMessage(""); }} />
+      {files.length > 0 && <p>{files.length} file(s) selected</p>}
+      <button type="button" onClick={extractReceipts} disabled={!files.length || busy}>{busy ? "Extracting…" : "Extract receipt details"}</button>
+      {rows.length > 0 && <>
+        <div className="table-wrap"><table><thead><tr><th>Merchant</th><th>Date</th><th>Reference</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead><tbody>{rows.map((row, index) => <tr key={index}><td>{row.merchant}</td><td>{row.date}</td><td>{row.reference}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.review}</td></tr>)}</tbody></table></div>
+        <button type="button" onClick={exportReceipts} disabled={busy}>{busy ? "Preparing export…" : "Download expense register (1 credit)"}</button>
+      </>}
+      {message && <p role="status">{message}</p>}
+      <p className="fine-print">Receipt layouts vary and extraction can be incomplete. This is an extraction aid, not an accounting or tax service. Verify all amounts, dates and supplier details before relying on the spreadsheet.</p>
+    </section>
+  );
+}
