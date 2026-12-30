@@ -17,7 +17,14 @@ function saveBlob(blob: Blob, filename: string) {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-function csvCell(value: string) { return '"' + value.replace(/"/g, '""') + '"'; }
+function csvCell(value: string) {
+  // Prevent spreadsheet applications from treating extracted PDF text as a formula.
+  const safeValue = /^[\\s]*[=+\\-@\\t\\r]/.test(value) ? "'" + value : value;
+  return '"' + safeValue.replace(/"/g, '""') + '"';
+}
+function htmlEscape(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
 function rtfText(value: string) {
   return Array.from(value).map((character) => {
     const code = character.codePointAt(0) ?? 32;
