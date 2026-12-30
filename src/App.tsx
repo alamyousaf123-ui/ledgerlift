@@ -395,13 +395,30 @@ export default function App() {
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "Invoice");
 
+      // Build the file before charging a paid credit, so an XLSX generation
+      // failure cannot consume a credit without producing a downloadable file.
+      const excelBytes = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+      const excelBlob = new Blob([excelBytes], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
+      const downloadExcelFile = () => {
+        const url = URL.createObjectURL(excelBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "LedgerLift-invoice.xlsx";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+
       // Give each browser one free export before asking the visitor to create an account.
       if (!user) {
         if (freeExportUsed) {
           throw new Error("Your free invoice export on this browser has been used. Sign in above and choose a one-off credit pack for more conversions.");
         }
 
-        XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+        downloadExcelFile();
         try {
           localStorage.setItem("ledgerlift_free_export_used_v1", "true");
         } catch {
@@ -441,7 +458,7 @@ export default function App() {
       }
 
       setCredits(Number(result.balance));
-      XLSX.writeFile(workbook, "LedgerLift-invoice.xlsx");
+      downloadExcelFile();
       setDownloadRequestId(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "The Excel file could not be downloaded.");
