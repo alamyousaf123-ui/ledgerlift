@@ -242,3 +242,12 @@ footer{color:#7b839b}
 .reader-canvas-wrap{background:#eef0f8;border-color:#e0e3f0}
 @media(max-width:760px){.app{width:min(100% - 28px,1160px)}.tool-card-grid{gap:10px}}
 @media(max-width:520px){.app{width:min(100% - 20px,1160px);padding-top:12px}.site-nav{border-radius:14px}.hero-search{padding:34px 16px;border-radius:19px}.hero-search h1{font-size:clamp(33px,10vw,43px);letter-spacing:-1.5px}.hero-search>p:not(.eyebrow){font-size:14px}.tool-directory{padding:20px 15px;border-radius:17px}.tool-card{border-radius:13px}.landing-pricing{padding:18px;border-radius:16px}.panel{border-radius:15px}}
+
+
+/* Finance workspace data tables */
+.table-wrap{width:100%;overflow-x:auto;margin:16px 0;border:1px solid #e5e7f2;border-radius:12px;background:#fff}
+.table-wrap table{width:100%;min-width:680px;border-collapse:collapse;font-size:13px}
+.table-wrap th,.table-wrap td{padding:10px 12px;border-bottom:1px solid #edf0f6;text-align:left;vertical-align:top;white-space:nowrap}
+.table-wrap th{background:#f7f7ff;color:#303858;font-weight:650}
+.table-wrap tr:last-child td{border-bottom:0}
+.fine-print{margin-top:14px;color:#727b93;font-size:12px;line-height:1.55}
