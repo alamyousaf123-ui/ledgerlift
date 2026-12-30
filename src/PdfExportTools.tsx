@@ -19,7 +19,8 @@ function saveBlob(blob: Blob, filename: string) {
 }
 function csvCell(value: string) {
   // Prevent spreadsheet applications from treating extracted PDF text as a formula.
-  const safeValue = /^[\\s]*[=+\\-@\\t\\r]/.test(value) ? "'" + value : value;
+  const first = value.trimStart()[0];
+  const safeValue = first && "=+-@\\t\\r".includes(first) ? "'" + value : value;
   return '"' + safeValue.replace(/"/g, '""') + '"';
 }
 function htmlEscape(value: string) {
