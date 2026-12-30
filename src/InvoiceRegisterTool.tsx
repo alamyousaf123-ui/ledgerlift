@@ -4,7 +4,7 @@ import * as XLSX from "xlsx";
 
 type Row = InvoiceData & { fileName: string; status: string };
 
-export default function InvoiceRegisterTool() {
+export default function InvoiceRegisterTool({ onConsumeCredit }: { onConsumeCredit: () => Promise<void> }) {
   const [files, setFiles] = useState<File[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [busy, setBusy] = useState(false);
@@ -36,8 +36,10 @@ export default function InvoiceRegisterTool() {
     }
   }
 
-  function downloadRegister() {
-    if (!rows.length) return;
+  async function downloadRegister() {
+    if (!rows.length || busy) return;
+    setBusy(true);
+    setMessage("");
     const workbook = XLSX.utils.book_new();
     const sheet = XLSX.utils.json_to_sheet(rows.map(({ fileName, invoiceNumber, invoiceDate, supplier, netAmount, vatAmount, vatRate, total, currency, status }) => ({
       "Source file": fileName,
@@ -53,7 +55,15 @@ export default function InvoiceRegisterTool() {
     })));
     sheet["!cols"] = [{ wch: 34 }, { wch: 20 }, { wch: 18 }, { wch: 34 }, { wch: 22 }, { wch: 22 }, { wch: 18 }, { wch: 22 }, { wch: 12 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(workbook, sheet, "Invoice register");
-    XLSX.writeFile(workbook, "LedgerLift-invoice-register.xlsx");
+    try {
+      await onConsumeCredit();
+      XLSX.writeFile(workbook, "LedgerLift-invoice-register.xlsx");
+      setMessage("Your invoice register is ready. One credit was used. Check every extracted value against the original invoices.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "We could not authorise this export. No register was downloaded.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return <section className="panel" id="invoice-register-tool">
@@ -70,7 +80,7 @@ export default function InvoiceRegisterTool() {
         <table><thead><tr><th>File</th><th>Invoice no.</th><th>Date</th><th>Supplier</th><th>Net</th><th>VAT</th><th>VAT rate</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead>
         <tbody>{rows.map((row, index) => <tr key={row.fileName + index}><td>{row.fileName}</td><td>{row.invoiceNumber}</td><td>{row.invoiceDate}</td><td>{row.supplier}</td><td>{row.netAmount}</td><td>{row.vatAmount}</td><td>{row.vatRate}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.status}</td></tr>)}</tbody></table>
       </div>
-      <button type="button" onClick={downloadRegister}>Download Excel invoice register</button>
+      <button type="button" onClick={downloadRegister} disabled={busy}>{busy ? "Preparing secure download…" : "Download Excel invoice register (1 credit)"}</button>
     </>}
     {message && <p className="success" role="status">{message}</p>}
   </section>;
