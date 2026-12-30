@@ -470,19 +470,7 @@ export default function App() {
 
   return (
     <main className="app">
-      <header className="header">
-        <div className="brand-mark" aria-label="LedgerLift">Ledger<span>Lift</span></div>
-        <p className="eyebrow">PDF INVOICE TO EXCEL CONVERTER</p>
-        <h1>Turn PDF invoices into Excel — without retyping invoice details</h1>
-        <p>Extract the invoice number, date, supplier, total and currency into a spreadsheet. Try your first Excel export free. No sign-up or payment card required.</p>
-        <p className="purchase-note">Your PDF is processed in your browser. Review every extracted field against the original invoice before using it.</p>
-              <p><a className="purchase-button" href="#invoice-tool">Try your first invoice free</a></p>
-        <div className="benefit-strip" aria-label="Key benefits">
-          <span>First export free</span>
-          <span>Processed in your browser</span>
-          <span>No monthly subscription</span>
-        </div>
-      </header>
+
 
       <nav className="site-nav" aria-label="Main navigation">
         <a className="nav-brand" href="#top" aria-label="LedgerLift home">Ledger<span>Lift</span></a>
@@ -556,6 +544,17 @@ export default function App() {
         })()}
       </section>
 
+      {purchasesEnabled && (
+        <section className="landing-pricing" aria-labelledby="landing-pricing-title">
+          <div><p className="eyebrow">SIMPLE ONE-OFF PRICING</p><h2 id="landing-pricing-title">Pay only when you need a conversion</h2><p>No monthly subscription. Try your first invoice export free, then choose a credit pack when you need more.</p></div>
+          <div className="landing-price-grid">
+            <a href="#customer-account" className="landing-price-card"><span>1 conversion</span><strong>£2.99</strong><small>One-off payment</small></a>
+            <a href="#customer-account" className="landing-price-card popular"><span>10 conversions</span><strong>£9.99</strong><small>One-off payment</small></a>
+            <a href="#customer-account" className="landing-price-card"><span>30 conversions</span><strong>£24.99</strong><small>One-off payment</small></a>
+          </div>
+          <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
+        </section>
+      )}
       <section className="steps-panel" aria-label="How LedgerLift works">
         <div><span className="step-number">1</span><strong>Choose your invoice</strong><p>Select a PDF from your device.</p></div>
         <div><span className="step-number">2</span><strong>Preview the details</strong><p>Check the five key invoice fields.</p></div>
