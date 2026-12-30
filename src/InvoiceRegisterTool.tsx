@@ -25,7 +25,7 @@ export default function InvoiceRegisterTool() {
           const data = await extractInvoice(file);
           results.push({ fileName: file.name, ...data, status: [data.invoiceNumber, data.invoiceDate, data.supplier, data.total, data.currency].every(value => value !== "Not found") ? "Review" : "Needs review" });
         } catch {
-          results.push({ fileName: file.name, invoiceNumber: "Not found", invoiceDate: "Not found", supplier: "Not found", total: "Not found", currency: "Not found", status: "Could not read" });
+          results.push({ fileName: file.name, invoiceNumber: "Not found", invoiceDate: "Not found", supplier: "Not found", netAmount: "Not found", vatAmount: "Not found", vatRate: "Not found", total: "Not found", currency: "Not found", status: "Could not read" });
         }
         setRows([...results]);
       }
@@ -39,23 +39,26 @@ export default function InvoiceRegisterTool() {
   function downloadRegister() {
     if (!rows.length) return;
     const workbook = XLSX.utils.book_new();
-    const sheet = XLSX.utils.json_to_sheet(rows.map(({ fileName, invoiceNumber, invoiceDate, supplier, total, currency, status }) => ({
+    const sheet = XLSX.utils.json_to_sheet(rows.map(({ fileName, invoiceNumber, invoiceDate, supplier, netAmount, vatAmount, vatRate, total, currency, status }) => ({
       "Source file": fileName,
       "Invoice number": invoiceNumber,
       "Invoice date": invoiceDate,
       "Supplier": supplier,
-      "Total": total,
+      "Net amount (as printed)": netAmount,
+      "VAT amount (as printed)": vatAmount,
+      "VAT rate (as printed)": vatRate,
+      "Gross/total (as printed)": total,
       "Currency": currency,
       "Review status": status
     })));
-    sheet["!cols"] = [{ wch: 34 }, { wch: 20 }, { wch: 18 }, { wch: 34 }, { wch: 16 }, { wch: 12 }, { wch: 18 }];
+    sheet["!cols"] = [{ wch: 34 }, { wch: 20 }, { wch: 18 }, { wch: 34 }, { wch: 22 }, { wch: 22 }, { wch: 18 }, { wch: 22 }, { wch: 12 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(workbook, sheet, "Invoice register");
     XLSX.writeFile(workbook, "LedgerLift-invoice-register.xlsx");
   }
 
   return <section className="panel" id="invoice-register-tool">
     <h2>Bulk invoice extraction and invoice register</h2>
-    <p>Select multiple PDF invoices to extract invoice number, date, supplier, total and currency into one Excel register. Files are processed locally in your browser; scanned documents may take longer.</p>
+    <p>Select multiple PDF invoices to extract invoice number, date, supplier, net amount, VAT amount, VAT rate, total and currency into one Excel register. Files are processed locally in your browser; scanned documents may take longer.</p>
     <p className="purchase-note"><strong>Important:</strong> Extraction can be wrong or incomplete. Check every row against its original invoice. This is not a VAT calculation or accounting validation service.</p>
     <label className="field-label" htmlFor="invoice-register-files">Choose multiple PDF invoices</label>
     <input id="invoice-register-files" type="file" accept="application/pdf,.pdf" multiple onChange={event => { setFiles(Array.from(event.target.files ?? [])); setRows([]); setMessage(""); }} />
@@ -64,8 +67,8 @@ export default function InvoiceRegisterTool() {
     {progress && <p role="status">{progress}</p>}
     {rows.length > 0 && <>
       <div style={{ overflowX: "auto" }}>
-        <table><thead><tr><th>File</th><th>Invoice no.</th><th>Date</th><th>Supplier</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead>
-        <tbody>{rows.map((row, index) => <tr key={row.fileName + index}><td>{row.fileName}</td><td>{row.invoiceNumber}</td><td>{row.invoiceDate}</td><td>{row.supplier}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.status}</td></tr>)}</tbody></table>
+        <table><thead><tr><th>File</th><th>Invoice no.</th><th>Date</th><th>Supplier</th><th>Net</th><th>VAT</th><th>VAT rate</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead>
+        <tbody>{rows.map((row, index) => <tr key={row.fileName + index}><td>{row.fileName}</td><td>{row.invoiceNumber}</td><td>{row.invoiceDate}</td><td>{row.supplier}</td><td>{row.netAmount}</td><td>{row.vatAmount}</td><td>{row.vatRate}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.status}</td></tr>)}</tbody></table>
       </div>
       <button type="button" onClick={downloadRegister}>Download Excel invoice register</button>
     </>}
