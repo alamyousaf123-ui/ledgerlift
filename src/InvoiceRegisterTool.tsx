@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { extractInvoice, type InvoiceData } from "./extract";
+import * as XLSX from "xlsx";
+
+type Row = InvoiceData & { fileName: string; status: string };
+
+export default function InvoiceRegisterTool() {
+  const [files, setFiles] = useState<File[]>([]);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function processBatch() {
+    if (!files.length || busy) return;
+    setBusy(true);
+    setRows([]);
+    setMessage("");
+    const results: Row[] = [];
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        setProgress(`Reading invoice ${index + 1} of ${files.length}: ${file.name}`);
+        try {
+          const data = await extractInvoice(file);
+          results.push({ fileName: file.name, ...data, status: [data.invoiceNumber, data.invoiceDate, data.supplier, data.total, data.currency].every(value => value !== "Not found") ? "Review" : "Needs review" });
+        } catch {
+          results.push({ fileName: file.name, invoiceNumber: "Not found", invoiceDate: "Not found", supplier: "Not found", total: "Not found", currency: "Not found", status: "Could not read" });
+        }
+        setRows([...results]);
+      }
+      setMessage(`Finished processing ${results.length} invoice(s). Check each extracted value against the original before using it for bookkeeping or VAT returns.`);
+    } finally {
+      setBusy(false);
+      setProgress("");
+    }
+  }
+
+  function downloadRegister() {
+    if (!rows.length) return;
+    const workbook = XLSX.utils.book_new();
+    const sheet = XLSX.utils.json_to_sheet(rows.map(({ fileName, invoiceNumber, invoiceDate, supplier, total, currency, status }) => ({
+      "Source file": fileName,
+      "Invoice number": invoiceNumber,
+      "Invoice date": invoiceDate,
+      "Supplier": supplier,
+      "Total": total,
+      "Currency": currency,
+      "Review status": status
+    })));
+    sheet["!cols"] = [{ wch: 34 }, { wch: 20 }, { wch: 18 }, { wch: 34 }, { wch: 16 }, { wch: 12 }, { wch: 18 }];
+    XLSX.utils.book_append_sheet(workbook, sheet, "Invoice register");
+    XLSX.writeFile(workbook, "LedgerLift-invoice-register.xlsx");
+  }
+
+  return <section className="panel" id="invoice-register-tool">
+    <h2>Bulk invoice extraction and invoice register</h2>
+    <p>Select multiple PDF invoices to extract invoice number, date, supplier, total and currency into one Excel register. Files are processed locally in your browser; scanned documents may take longer.</p>
+    <p className="purchase-note"><strong>Important:</strong> Extraction can be wrong or incomplete. Check every row against its original invoice. This is not a VAT calculation or accounting validation service.</p>
+    <label className="field-label" htmlFor="invoice-register-files">Choose multiple PDF invoices</label>
+    <input id="invoice-register-files" type="file" accept="application/pdf,.pdf" multiple onChange={event => { setFiles(Array.from(event.target.files ?? [])); setRows([]); setMessage(""); }} />
+    {files.length > 0 && <p>{files.length} PDF file(s) selected.</p>}
+    <button type="button" disabled={!files.length || busy} onClick={processBatch}>{busy ? "Processing invoices…" : "Extract invoice details"}</button>
+    {progress && <p role="status">{progress}</p>}
+    {rows.length > 0 && <>
+      <div style={{ overflowX: "auto" }}>
+        <table><thead><tr><th>File</th><th>Invoice no.</th><th>Date</th><th>Supplier</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead>
+        <tbody>{rows.map((row, index) => <tr key={row.fileName + index}><td>{row.fileName}</td><td>{row.invoiceNumber}</td><td>{row.invoiceDate}</td><td>{row.supplier}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.status}</td></tr>)}</tbody></table>
+      </div>
+      <button type="button" onClick={downloadRegister}>Download Excel invoice register</button>
+    </>}
+    {message && <p className="success" role="status">{message}</p>}
+  </section>;
+}
