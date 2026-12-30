@@ -526,10 +526,10 @@ export default function App() {
             {name:"OCR scanned PDF",desc:"Recognise text in scanned PDF pages.",href:"#pdf-ocr-tool",category:"Convert",keywords:"ocr scan scanned recognise text"},
             {name:"Rotate, extract, delete and watermark pages",desc:"Make quick changes to selected PDF pages.",href:"#pdf-page-tools",category:"Organise",keywords:"rotate remove delete extract watermark page number"},
             {name:"Reorder PDF pages",desc:"Change the order of pages in a PDF.",href:"#organise-pdf-tool",category:"Organise",keywords:"reorder arrange move pages"},
-            {name:"Crop PDF",desc:"Trim page edges and margins.",href:"#pdf-crop-tool",category:"Organise",keywords:"crop trim margins"},
+            {name:"Crop PDF",desc:"Trim page edges and margins.",href:"#crop-pdf-tool",category:"Organise",keywords:"crop trim margins"},
             {name:"Edit PDF metadata",desc:"Update title, author, subject and keywords.",href:"#pdf-metadata-tool",category:"Organise",keywords:"metadata title author subject keywords"},
             {name:"Read and preview PDF",desc:"Open and browse PDF pages in your browser.",href:"#pdf-reader-tool",category:"Edit",keywords:"read view preview open"},
-            {name:"Fill PDF forms",desc:"Complete supported form fields and checkboxes.",href:"#pdf-forms-tool",category:"Edit",keywords:"fill form fields checkbox"},
+            {name:"Fill PDF forms",desc:"Complete supported form fields and checkboxes.",href:"#pdf-form-filler",category:"Edit",keywords:"fill form fields checkbox"},
             {name:"Annotate PDF",desc:"Add text annotations to a PDF.",href:"#pdf-annotate-tool",category:"Edit",keywords:"comment note annotation text"},
             {name:"Highlight and mark up PDF",desc:"Add highlights, lines and visual shapes.",href:"#pdf-markup-tool",category:"Edit",keywords:"highlight underline strike markup draw"},
             {name:"Optimise PDF",desc:"Re-save PDFs with structural optimisation.",href:"#pdf-optimise",category:"Edit",keywords:"compress optimise optimize smaller size"}
