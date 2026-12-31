@@ -22,8 +22,16 @@ function key(value: unknown): string {
 function amount(value: unknown): string {
   const raw = normalise(value);
   if (!raw) return "";
-  const negative = /^\(.*\)$/.test(raw) || /^-/.test(raw);
-  const cleaned = raw.replace(/[£€$,()\s]/g, "").replace(/,/g, "");
+  const negative = /^\(.*\)$/.test(raw) || /^\s*[-−]/.test(raw);
+  let cleaned = raw.replace(/[£€$(),\s]/g, "").replace(/[−–]/g, "-");
+  // Support both 1,234.56 and 1.234,56 / 1 234,56 statement formats.
+  if (/^-?\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(cleaned)) {
+    cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+  } else if (/^-?\d+,\d{1,2}$/.test(cleaned) && !cleaned.includes(".")) {
+    cleaned = cleaned.replace(",", ".");
+  } else {
+    cleaned = cleaned.replace(/,/g, "");
+  }
   const parsed = Number(cleaned);
   if (!Number.isFinite(parsed)) return raw;
   return (negative ? -Math.abs(parsed) : parsed).toFixed(2);
