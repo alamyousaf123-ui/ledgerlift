@@ -62,8 +62,10 @@ export default function BankStatementTool({ onConsumeCredit }: { onConsumeCredit
       const parsed = grid.slice(headerIndex + 1).filter(row => row.some(cell => normalise(cell))).map(row => {
         const rawAmount = amountCol >= 0 ? amount(row[amountCol]) : "";
         const signed = rawAmount ? Number(rawAmount) : NaN;
-        const debit = debitCol >= 0 ? amount(row[debitCol]) : (Number.isFinite(signed) && signed < 0 ? Math.abs(signed).toFixed(2) : "");
-        const credit = creditCol >= 0 ? amount(row[creditCol]) : (Number.isFinite(signed) && signed > 0 ? signed.toFixed(2) : "");
+        const debitValue = debitCol >= 0 ? amount(row[debitCol]) : (Number.isFinite(signed) && signed < 0 ? signed : "");
+        const debit = debitValue === "" ? "" : Math.abs(Number(debitValue)).toFixed(2);
+        const creditValue = creditCol >= 0 ? amount(row[creditCol]) : (Number.isFinite(signed) && signed > 0 ? signed : "");
+        const credit = creditValue === "" ? "" : Math.abs(Number(creditValue)).toFixed(2);
         const date = normalise(row[dateCol]);
         const description = descCol >= 0 ? normalise(row[descCol]) : "";
         const balance = balanceCol >= 0 ? amount(row[balanceCol]) : "";
