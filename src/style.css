@@ -251,3 +251,20 @@ footer{color:#7b839b}
 .table-wrap th{background:#f7f7ff;color:#303858;font-weight:650}
 .table-wrap tr:last-child td{border-bottom:0}
 .fine-print{margin-top:14px;color:#727b93;font-size:12px;line-height:1.55}
+
+
+/* Business workspace landing sections */
+.business-workspace,.why-ledgerlift{margin:0 0 24px;padding:clamp(20px,4vw,34px);border:1px solid #e4e7f2;border-radius:20px;background:#fff;box-shadow:0 9px 28px rgba(30,35,80,.045)}
+.business-workspace-heading{max-width:700px;margin-bottom:20px}
+.business-workspace h2,.why-ledgerlift h2{margin:0 0 8px;color:#171b3b;font-size:clamp(23px,3.5vw,31px);line-height:1.15;letter-spacing:-.8px}
+.business-workspace-heading>p:last-child{margin:0;color:#68728d;font-size:14px;line-height:1.6}
+.business-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.business-feature-grid a{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:18px;border:1px solid #e5e7f2;border-radius:14px;background:linear-gradient(145deg,#fff,#f8f8ff);color:inherit;text-decoration:none;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+.business-feature-grid a:hover{transform:translateY(-2px);border-color:#a69df7;box-shadow:0 8px 20px rgba(81,66,212,.08)}
+.business-feature-grid a>span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#efedff;color:#5142d4;font-size:22px;font-weight:800}
+.business-feature-grid strong{color:#171b3b;font-size:15px}.business-feature-grid small{color:#68728d;font-size:12px;line-height:1.55}
+.why-ledgerlift{background:linear-gradient(135deg,#f8f7ff,#fff 65%,#f1fbfa)}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.why-grid>div{padding:15px;border:1px solid #e7e8f3;border-radius:12px;background:rgba(255,255,255,.85)}
+.why-grid strong{color:#25264c;font-size:14px}.why-grid p{margin:6px 0 0;color:#68728d;font-size:12px;line-height:1.55}
+@media(max-width:640px){.business-feature-grid,.why-grid{grid-template-columns:1fr}.business-workspace,.why-ledgerlift{padding:19px 15px}.business-feature-grid a{padding:14px}.business-feature-grid a>span{width:36px;height:36px}}
