@@ -8,6 +8,7 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
   const [files, setFiles] = useState<File[]>([]);
   const [rows, setRows] = useState<Receipt[]>([]);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
   const [message, setMessage] = useState("");
 
   async function extractReceipts() {
@@ -15,7 +16,9 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
     setBusy(true); setRows([]); setMessage("");
     const results: Receipt[] = [];
     try {
-      for (const file of files) {
+      for (let index = 0; index < files.length; index += 1) {
+        const file = files[index];
+        setProgress(`Reading receipt ${index + 1} of ${files.length}: ${file.name}`);
         try {
           const data = await extractReceipt(file);
           results.push({
@@ -33,7 +36,7 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
         setRows([...results]);
       }
       setMessage(`Processed ${results.length} receipt file(s). Verify each value against the original.`);
-    } finally { setBusy(false); }
+    } finally { setBusy(false); setProgress(""); }
   }
 
   async function exportReceipts() {
@@ -72,8 +75,9 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
       <p><strong>Privacy:</strong> supported documents are processed in your browser.</p>
       <label htmlFor="receipt-files">Choose receipt PDFs</label>
       <input id="receipt-files" type="file" accept="application/pdf,.pdf" multiple onChange={event => { setFiles(Array.from(event.target.files ?? [])); setRows([]); setMessage(""); }} />
-      {files.length > 0 && <p>{files.length} file(s) selected</p>}
+      {files.length > 0 && <p>{files.length} file(s) selected.</p>}
       <button type="button" onClick={extractReceipts} disabled={!files.length || busy}>{busy ? "Extracting…" : "Extract receipt details"}</button>
+      {progress && <p role="status" aria-live="polite">{progress}</p>}
       {rows.length > 0 && <>
         <div className="table-wrap"><table><thead><tr><th>Merchant</th><th>Date</th><th>Reference</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead><tbody>{rows.map((row, index) => <tr key={index}><td>{row.merchant}</td><td>{row.date}</td><td>{row.reference}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.review}</td></tr>)}</tbody></table></div>
         <button type="button" onClick={exportReceipts} disabled={busy}>{busy ? "Preparing export…" : "Download expense register (1 credit)"}</button>
