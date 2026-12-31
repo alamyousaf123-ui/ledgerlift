@@ -54,15 +54,30 @@ export default function BankStatementTool({ onConsumeCredit }: { onConsumeCredit
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const grid = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
       if (grid.length < 2) throw new Error("The selected file does not contain transaction rows.");
-      const headerIndex = grid.findIndex(row => row.some(cell => /date|transaction|description|details|debit|credit|amount|balance/i.test(normalise(cell))));
-      if (headerIndex < 0) throw new Error("We couldn't identify the statement column headings.");
+      const headerPatterns = {
+        date: /date|transactiondate|valuedate/,
+        description: /description|details|narrative|payee|merchant|reference/,
+        money: /debit|credit|moneyout|moneyin|paidout|paidin|withdrawal|deposit|amount/,
+      };
+      // Some bank exports put a title or account-details row above the headings.
+      // Select the strongest row containing all three required heading groups.
+      const scoredHeaders = grid.map((row, index) => {
+        const cells = row.map(key);
+        const score =
+          Number(cells.some(cell => headerPatterns.date.test(cell))) +
+          Number(cells.some(cell => headerPatterns.description.test(cell))) +
+          Number(cells.some(cell => headerPatterns.money.test(cell)));
+        return { index, score };
+      }).filter(candidate => candidate.score === 3);
+      const headerIndex = scoredHeaders.sort((a, b) => a.index - b.index)[0]?.index ?? -1;
+      if (headerIndex < 0) throw new Error("We couldn't identify a row containing date, description and amount headings.");
       const headers = grid[headerIndex].map(key);
       const find = (patterns: RegExp[]) => headers.findIndex(h => patterns.some(p => p.test(h)));
-      const dateCol = find([/^date$/, /transactiondate$/, /valuedate$/]);
+      const dateCol = find([/^date$/, /dateoftransaction/, /transactiondate/, /valuedate/]);
       const descCol = find([/description/, /details/, /narrative/, /payee/, /merchant/, /reference/]);
       const debitCol = find([/^debit$/, /moneyout/, /paidout/, /withdrawal/]);
       const creditCol = find([/^credit$/, /moneyin/, /paidin/, /deposit/]);
-      const amountCol = find([/^amount$/, /transactionamount$/]);
+      const amountCol = find([/^amount$/, /transactionamount/]);
       const balanceCol = find([/balance$/, /runningbalance/]);
       if (dateCol < 0 || descCol < 0 || (debitCol < 0 && creditCol < 0 && amountCol < 0)) {
         throw new Error("Required columns not found. Include a date, transaction description and debit/credit or amount column.");
