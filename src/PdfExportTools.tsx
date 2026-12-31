@@ -46,8 +46,9 @@ export default function PdfExportTools() {
   async function exportPdf() {
     if (!file || busy) return;
     setBusy(true); setMessage("");
+    let pdf: pdfjsLib.PDFDocumentProxy | null = null;
     try {
-      const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+      pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       const pages: string[] = [];
       for (let i = 1; i <= pdf.numPages; i += 1) {
         const page = await pdf.getPage(i);
@@ -87,7 +88,10 @@ export default function PdfExportTools() {
       setMessage(`Export complete: ${pdf.numPages} page(s) exported. Text-based conversion preserves extracted text, not the original PDF layout or images. Scanned pages may need OCR first.`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "We couldn't convert this PDF. Check that it is a valid, unencrypted file.");
-    } finally { setBusy(false); }
+    } finally {
+      if (pdf) await pdf.destroy();
+      setBusy(false);
+    }
   }
 
   return <section className="panel pdf-export-panel" id="pdf-export-tools">
