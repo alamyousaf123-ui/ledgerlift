@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { extractInvoice } from "./extract";
+import { extractReceipt } from "./extract";
 import * as XLSX from "xlsx";
 
 type Receipt = { fileName: string; merchant: string; date: string; reference: string; total: string; currency: string; review: string };
@@ -17,7 +17,7 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
     try {
       for (const file of files) {
         try {
-          const data = await extractInvoice(file);
+          const data = await extractReceipt(file);
           results.push({
             fileName: file.name,
             merchant: data.supplier,
@@ -32,7 +32,7 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
         }
         setRows([...results]);
       }
-      setMessage(`Processed ${results.length} receipt or invoice file(s). Verify each value against the original.`);
+      setMessage(`Processed ${results.length} receipt file(s). Verify each value against the original.`);
     } finally { setBusy(false); }
   }
 
@@ -68,9 +68,9 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
     <section className="panel" id="receipt-extractor-tool">
       <p className="eyebrow">FINANCE WORKSPACE</p>
       <h2>Receipt and expense extraction</h2>
-      <p>Extract merchant or supplier, date, reference, total and currency from PDF receipts and invoices. Batch-process several documents into one Excel expense register.</p>
+      <p>Extract merchant or supplier, date, reference, total and currency from PDF receipts. Batch-process several documents into one Excel expense register.</p>
       <p><strong>Privacy:</strong> supported documents are processed in your browser.</p>
-      <label htmlFor="receipt-files">Choose receipt or invoice PDFs</label>
+      <label htmlFor="receipt-files">Choose receipt PDFs</label>
       <input id="receipt-files" type="file" accept="application/pdf,.pdf" multiple onChange={event => { setFiles(Array.from(event.target.files ?? [])); setRows([]); setMessage(""); }} />
       {files.length > 0 && <p>{files.length} file(s) selected</p>}
       <button type="button" onClick={extractReceipts} disabled={!files.length || busy}>{busy ? "Extracting…" : "Extract receipt details"}</button>
