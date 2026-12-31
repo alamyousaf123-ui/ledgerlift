@@ -592,6 +592,29 @@ export default function App() {
           <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
         </section>
       )}
+      <section className="business-workspace" aria-labelledby="business-workspace-title">
+        <div className="business-workspace-heading">
+          <p className="eyebrow">MORE THAN PDF CONVERSION</p>
+          <h2 id="business-workspace-title">Your everyday business document workspace</h2>
+          <p>Bring routine finance paperwork together with practical tools for invoices, receipts and bank statements.</p>
+        </div>
+        <div className="business-feature-grid">
+          <a href="#invoice-register-tool"><span aria-hidden="true">▦</span><strong>Invoice register</strong><small>Turn batches of PDF invoices into one reviewable Excel register.</small></a>
+          <a href="#receipt-extractor-tool"><span aria-hidden="true">▤</span><strong>Receipt and expenses</strong><small>Collect key receipt details into a spreadsheet for checking.</small></a>
+          <a href="#bank-statement-tool"><span aria-hidden="true">⇄</span><strong>Bank statements</strong><small>Organise supported CSV and spreadsheet transactions.</small></a>
+        </div>
+      </section>
+
+      <section className="why-ledgerlift" aria-labelledby="why-ledgerlift-title">
+        <p className="eyebrow">SIMPLE BY DESIGN</p>
+        <h2 id="why-ledgerlift-title">A simpler way to work with everyday documents</h2>
+        <div className="why-grid">
+          <div><strong>Easy to use</strong><p>Choose a tool, add your file and follow the clear steps.</p></div>
+          <div><strong>Privacy-minded</strong><p>Supported tools process files in your browser. Check each tool's description for its processing method.</p></div>
+          <div><strong>Flexible pricing</strong><p>Try an invoice export free, then use one-off credit packs. No monthly subscription.</p></div>
+        </div>
+      </section>
+
       <section className="steps-panel" aria-label="How LedgerLift works">
         <div><span className="step-number">1</span><strong>Choose your invoice</strong><p>Select a PDF from your device.</p></div>
         <div><span className="step-number">2</span><strong>Preview the details</strong><p>Check the five key invoice fields.</p></div>
