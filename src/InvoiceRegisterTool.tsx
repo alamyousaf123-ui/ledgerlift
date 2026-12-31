@@ -86,12 +86,12 @@ export default function InvoiceRegisterTool({ onConsumeCredit }: { onConsumeCred
     <button type="button" disabled={!files.length || busy} onClick={processBatch}>{busy ? "Processing invoices…" : "Extract invoice details"}</button>
     {progress && <p role="status">{progress}</p>}
     {rows.length > 0 && <>
-      <div style={{ overflowX: "auto" }}>
+      <div className="table-wrap">
         <table><thead><tr><th>File</th><th>Invoice no.</th><th>Date</th><th>Supplier</th><th>Net</th><th>VAT</th><th>VAT rate</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead>
         <tbody>{rows.map((row, index) => <tr key={row.fileName + index}><td>{row.fileName}</td><td>{row.invoiceNumber}</td><td>{row.invoiceDate}</td><td>{row.supplier}</td><td>{row.netAmount}</td><td>{row.vatAmount}</td><td>{row.vatRate}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.status}</td></tr>)}</tbody></table>
       </div>
       <button type="button" onClick={downloadRegister} disabled={busy}>{busy ? "Preparing secure download…" : "Download Excel invoice register (1 credit)"}</button>
     </>}
-    {message && <p className="success" role="status">{message}</p>}
+    {message && <p className="success" role="status" aria-live="polite">{message}</p>}
   </section>;
 }
