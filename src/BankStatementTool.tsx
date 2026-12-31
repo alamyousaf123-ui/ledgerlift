@@ -84,7 +84,6 @@ export default function BankStatementTool({ onConsumeCredit }: { onConsumeCredit
     setBusy(true);
     setMessage("");
     try {
-      await onConsumeCredit();
       const sheet = XLSX.utils.json_to_sheet(rows.map(row => ({
         "Date": row.date,
         "Description": row.description,
@@ -95,7 +94,17 @@ export default function BankStatementTool({ onConsumeCredit }: { onConsumeCredit
       })));
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, "Transactions");
-      XLSX.writeFile(book, "LedgerLift-bank-statement.xlsx");
+      const bytes = XLSX.write(book, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      await onConsumeCredit();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "LedgerLift-bank-statement.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Bank statement spreadsheet exported. One credit was used. Check it against the original statement.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Export could not be authorised.");
