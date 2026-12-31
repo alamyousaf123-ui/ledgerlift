@@ -283,3 +283,14 @@ footer{color:#7b839b}
 .site-footer .footer-bottom{display:flex;justify-content:space-between;gap:12px;margin-top:23px;padding-top:13px;border-top:1px solid rgba(255,255,255,.14);color:#aab0ce;font-size:10px;line-height:1.5}
 @media(max-width:760px){.site-footer .footer-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.site-footer .footer-brand{grid-column:1/-1}}
 @media(max-width:520px){.site-footer{padding:20px 16px 14px}.site-footer .footer-main{gap:18px 12px}.site-footer .footer-bottom{flex-direction:column;gap:5px}}
+
+
+/* Consistent finance-tool presentation and accessible status feedback */
+#invoice-register-tool,#receipt-extractor-tool,#bank-statement-tool,#pdf-sign-tool,#pdf-compress-tool{scroll-margin-top:24px;border-top:4px solid #5b4bdb}
+#invoice-register-tool>p,#receipt-extractor-tool>p,#bank-statement-tool>p{color:#586579}
+#invoice-register-tool .table-wrap,#receipt-extractor-tool .table-wrap,#bank-statement-tool .table-wrap{max-width:100%;overscroll-behavior-x:contain}
+#invoice-register-tool table,#receipt-extractor-tool table,#bank-statement-tool table{font-variant-numeric:tabular-nums}
+#invoice-register-tool th,#receipt-extractor-tool th,#bank-statement-tool th{position:sticky;top:0;z-index:1}
+#invoice-register-tool [role="status"],#receipt-extractor-tool [role="status"],#bank-statement-tool [role="status"]{margin:14px 0;padding:11px 13px;border:1px solid #d9d5ff;border-radius:10px;background:#f7f6ff;color:#38316f;font-size:13px;line-height:1.5}
+#invoice-register-tool .fine-print,#receipt-extractor-tool .fine-print,#bank-statement-tool .fine-print{margin-top:16px;color:#6b7280;font-size:12px;line-height:1.6}
+@media(max-width:520px){#invoice-register-tool,#receipt-extractor-tool,#bank-statement-tool{padding:18px 14px}#invoice-register-tool h2,#receipt-extractor-tool h2,#bank-statement-tool h2{font-size:20px}}
