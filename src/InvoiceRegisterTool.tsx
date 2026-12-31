@@ -56,8 +56,18 @@ export default function InvoiceRegisterTool({ onConsumeCredit }: { onConsumeCred
     sheet["!cols"] = [{ wch: 34 }, { wch: 20 }, { wch: 18 }, { wch: 34 }, { wch: 22 }, { wch: 22 }, { wch: 18 }, { wch: 22 }, { wch: 12 }, { wch: 18 }];
     XLSX.utils.book_append_sheet(workbook, sheet, "Invoice register");
     try {
+      // Prepare the complete workbook before charging, so generation errors do not consume a credit.
+      const bytes = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
       await onConsumeCredit();
-      XLSX.writeFile(workbook, "LedgerLift-invoice-register.xlsx");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "LedgerLift-invoice-register.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Your invoice register is ready. One credit was used. Check every extracted value against the original invoices.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "We could not authorise this export. No register was downloaded.");
