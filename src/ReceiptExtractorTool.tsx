@@ -40,7 +40,6 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
     if (!rows.length || busy) return;
     setBusy(true); setMessage("");
     try {
-      await onConsumeCredit();
       const sheet = XLSX.utils.json_to_sheet(rows.map(row => ({
         "Source file": row.fileName, "Merchant / supplier": row.merchant,
         "Date": row.date, "Receipt / invoice reference": row.reference,
@@ -48,7 +47,17 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
       })));
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, "Receipts");
-      XLSX.writeFile(book, "LedgerLift-receipts.xlsx");
+      const bytes = XLSX.write(book, { bookType: "xlsx", type: "array" });
+      const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      await onConsumeCredit();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "LedgerLift-receipts.xlsx";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("Receipt register exported. One credit was used. Check the results against the originals.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Export could not be authorised.");
