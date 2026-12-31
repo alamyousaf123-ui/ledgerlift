@@ -340,22 +340,25 @@ async function extractWithOcr(
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
 
-      await page.render({
-        canvasContext: context,
-        viewport,
-      }).promise;
+      try {
+        await page.render({
+          canvasContext: context,
+          viewport,
+        }).promise;
 
-      const result = await worker.recognize(canvas);
+        const result = await worker.recognize(canvas);
 
-      ocrLines.push(
-        ...cleanText(result.data.text)
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean)
-      );
-
-      canvas.width = 0;
-      canvas.height = 0;
+        ocrLines.push(
+          ...cleanText(result.data.text)
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        );
+      } finally {
+        // Release the rendered page bitmap even if rendering or OCR fails.
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
   } finally {
     await worker.terminate();
@@ -365,15 +368,24 @@ async function extractWithOcr(
 }
 
 async function readPdfLines(file: File): Promise<string[]> {
-  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-  let lines = await extractPdfText(pdf);
-  const selectableText = cleanText(lines.join("\n"));
-  // Image-only scans have little or no selectable text. Use OCR only when needed.
-  if (selectableText.replace(/\s/g, "").length < 40) {
-    const ocrLines = await extractWithOcr(pdf);
-    if (ocrLines.length) lines = ocrLines;
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(await file.arrayBuffer()),
+  });
+  const pdf = await loadingTask.promise;
+
+  try {
+    let lines = await extractPdfText(pdf);
+    const selectableText = cleanText(lines.join("\n"));
+    // Image-only scans have little or no selectable text. Use OCR only when needed.
+    if (selectableText.replace(/\s/g, "").length < 40) {
+      const ocrLines = await extractWithOcr(pdf);
+      if (ocrLines.length) lines = ocrLines;
+    }
+    return lines;
+  } finally {
+    // Release PDF.js workers and document resources after every file.
+    await pdf.destroy();
   }
-  return lines;
 }
 
 export async function extractInvoice(file: File): Promise<InvoiceData> {
