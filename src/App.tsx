@@ -507,9 +507,10 @@ export default function App() {
       <nav className="site-nav" aria-label="Main navigation">
         <a className="nav-brand" href="#top" aria-label="LedgerLift home">Ledger<span>Lift</span></a>
         <div className="nav-links">
-          <a href="#all-tools">All tools</a>
-          <a href="#invoice-tool">Invoice to Excel</a>
-          <a href="#customer-account">Pricing & account</a>
+          <a href="#all-tools">Tools</a>
+          <a href="#business-workspace-title">Business documents</a>
+          <a href="#landing-pricing-title">Pricing</a>
+          <a href="#customer-account">Account</a>
         </div>
         <a className="nav-cta" href="#all-tools">Find a tool</a>
       </nav>
@@ -592,7 +593,7 @@ export default function App() {
           <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
         </section>
       )}
-      <section className="business-workspace" aria-labelledby="business-workspace-title">
+      <section className="business-workspace" id="business-documents" aria-labelledby="business-workspace-title">
         <div className="business-workspace-heading">
           <p className="eyebrow">MORE THAN PDF CONVERSION</p>
           <h2 id="business-workspace-title">Your everyday business document workspace</h2>
@@ -930,18 +931,14 @@ export default function App() {
         </div>
       </details>
 
-      <footer>
-        LedgerLift · PDF invoice conversion
-        <span aria-hidden="true"> · </span>
-        <a href="/privacy.html">Analytics and cookie notice</a>
-        <span aria-hidden="true"> · </span>
-        <a href="/guides/pdf-invoice-to-excel.html">PDF to Excel guide</a>
-        <span aria-hidden="true"> · </span>
-        <a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoice guide</a>
-        <span aria-hidden="true"> · </span>
-        <a href="/guides/invoice-register-excel-from-pdf.html">Invoice register guide</a>
-        <span aria-hidden="true"> · </span>
-        <a href="/guides/pdf-invoice-conversion-demo.html">Conversion demo</a>
+      <footer className="site-footer">
+        <div className="footer-main">
+          <div className="footer-brand"><a className="nav-brand" href="#top">Ledger<span>Lift</span></a><p>Practical PDF and business document tools for everyday work.</p></div>
+          <div className="footer-column"><strong>Explore</strong><a href="#all-tools">All tools</a><a href="#business-documents">Business documents</a><a href="#landing-pricing-title">Pricing</a><a href="#customer-account">Your account</a></div>
+          <div className="footer-column"><strong>Guides</strong><a href="/guides/pdf-invoice-to-excel.html">PDF to Excel</a><a href="/guides/scanned-invoice-pdf-to-excel.html">Scanned invoices and OCR</a><a href="/guides/invoice-register-excel-from-pdf.html">Invoice register</a><a href="/guides/pdf-invoice-conversion-demo.html">Conversion demo</a></div>
+          <div className="footer-column"><strong>Information</strong><a href="/privacy.html">Privacy and analytics</a><a href="/guides/invoice-data-extraction-from-pdf.html">Invoice data extraction</a></div>
+        </div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} LedgerLift</span><span>Review extracted information against your original documents.</span></div>
       </footer>
     </main>
   );
