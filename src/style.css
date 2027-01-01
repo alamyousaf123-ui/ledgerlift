@@ -294,3 +294,74 @@ footer{color:#7b839b}
 #invoice-register-tool [role="status"],#receipt-extractor-tool [role="status"],#bank-statement-tool [role="status"]{margin:14px 0;padding:11px 13px;border:1px solid #d9d5ff;border-radius:10px;background:#f7f6ff;color:#38316f;font-size:13px;line-height:1.5}
 #invoice-register-tool .fine-print,#receipt-extractor-tool .fine-print,#bank-statement-tool .fine-print{margin-top:16px;color:#6b7280;font-size:12px;line-height:1.6}
 @media(max-width:520px){#invoice-register-tool,#receipt-extractor-tool,#bank-statement-tool{padding:18px 14px}#invoice-register-tool h2,#receipt-extractor-tool h2,#bank-statement-tool h2{font-size:20px}}
+
+
+/* LedgerLift 2027 visual system — premium business workspace, distinct from generic PDF tool grids */
+:root{
+  --navy:#14243b;
+  --teal:#4f46e5;
+  --teal-dark:#3730a3;
+  --muted:#64748b;
+  --border:#e5eaf2;
+}
+body{background:#f6f8fc;color:#26364b}
+.app{width:min(100% - 40px,1200px);padding-top:18px}
+.site-nav{border:1px solid #e6ebf3;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(20,36,59,.055)}
+.nav-brand{color:#14243b}.nav-brand span{color:#4f46e5}
+.nav-links a{color:#53647a}.nav-links a:hover{color:#3730a3}
+.nav-cta{background:#4f46e5;box-shadow:0 5px 14px rgba(79,70,229,.18)}
+.nav-cta:hover{background:#3730a3}
+.hero-search{padding:clamp(42px,6vw,72px) clamp(18px,5vw,64px);border:1px solid #e1e8f2;border-radius:25px;background:radial-gradient(ellipse at 88% 10%,rgba(79,70,229,.13),transparent 32%),radial-gradient(ellipse at 6% 100%,rgba(20,184,166,.11),transparent 30%),linear-gradient(135deg,#fff 0%,#f7f9ff 58%,#f0fbf9 100%);box-shadow:0 18px 42px rgba(20,36,59,.065)}
+.hero-search:after{border-color:rgba(79,70,229,.10);box-shadow:0 0 0 30px rgba(79,70,229,.025),0 0 0 60px rgba(20,184,166,.025)}
+.hero-search h1{color:#14243b;max-width:820px;letter-spacing:-2.1px}
+.hero-search>p:not(.eyebrow){color:#5d6d82}
+.eyebrow{color:#4f46e5!important}
+.tool-search-box{border-color:#dce4f0;box-shadow:0 12px 30px rgba(20,36,59,.09)}
+.tool-search-box>span{color:#4f46e5}
+.tool-search-box .clear-search{background:#eef2ff;color:#4f46e5}
+.hero-trust span:first-child{color:#0f8b7d}
+.tool-directory,.business-workspace,.why-ledgerlift{border-color:#e3e9f2;box-shadow:0 10px 28px rgba(20,36,59,.045)}
+.directory-heading h2,.business-workspace h2,.why-ledgerlift h2{color:#14243b}
+.directory-heading p:not(.eyebrow),.business-workspace-heading>p:last-child{color:#64748b}
+.directory-pricing-link{border-color:#d8dafe;background:#f5f5ff;color:#4338ca}
+.tool-card{border-color:#e5eaf2;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(20,36,59,.025)}
+.tool-card:hover{border-color:#aaaef8;background:#fcfcff;box-shadow:0 12px 24px rgba(67,56,202,.09)}
+.tool-card-icon{background:linear-gradient(145deg,#eeefff,#e8faf6);color:#4338ca}
+.tool-card-copy strong{color:#1d2c43}
+.tool-card-copy small{color:#718096}
+.tool-card-arrow{color:#7775d8}
+.landing-pricing{border-color:#dfe2fb;background:radial-gradient(circle at 0 0,rgba(79,70,229,.09),transparent 42%),linear-gradient(120deg,#f7f7ff,#fff 62%,#f0fbf8);box-shadow:0 10px 28px rgba(20,36,59,.04)}
+.landing-pricing h2{color:#14243b}
+.landing-price-card{border-color:#e2e8f0;border-radius:12px}
+.landing-price-card strong,.landing-pricing-cta{color:#4338ca}
+.landing-price-card.popular{border-color:#7775e8;box-shadow:0 8px 20px rgba(79,70,229,.10)}
+.business-feature-grid a{border-color:#e5eaf2;background:linear-gradient(145deg,#fff,#f8faff)}
+.business-feature-grid a:hover{border-color:#aaaef8;box-shadow:0 9px 22px rgba(67,56,202,.075)}
+.business-feature-grid a>span{background:#eef0ff;color:#4338ca}
+.business-feature-grid strong,.why-grid strong{color:#1d2c43}
+.why-ledgerlift{background:linear-gradient(125deg,#f8f8ff,#fff 62%,#effbf8)}
+.why-grid>div{border-color:#e6eaf2}
+.steps-panel>div{border-color:#e4e9f1;box-shadow:0 6px 18px rgba(20,36,59,.035)}
+.step-number{background:#eef0ff;color:#4338ca}
+.panel{border-color:#e4e9f1;box-shadow:0 8px 24px rgba(20,36,59,.04)}
+.panel h2,.panel h3{color:#1d2c43}
+.tool-panel,.merge-panel,.split-panel,.quick-tools-panel,.organise-panel,.metadata-panel,.crop-panel,.form-tool-panel,.annotate-panel,.pdf-export-panel,.markup-panel,.text-to-pdf-panel,.pdf-ocr-panel{border-top-color:#7775e8}
+button{border-color:#4f46e5;background:#4f46e5;box-shadow:0 5px 12px rgba(79,70,229,.13)}
+button:hover:not(:disabled){background:#3730a3}
+input[type=file]{border-color:#c9d1f7;background:#f8f8ff}
+input[type=file]::file-selector-button{background:#253b57}
+input[type=file]::file-selector-button:hover{background:#14243b}
+input:focus-visible,button:focus-visible,a:focus-visible{outline-color:rgba(79,70,229,.34)}
+.purchase-button:hover{border-color:#a5a6f2;background:#f8f8ff}
+.purchase-button strong{color:#4338ca}
+#invoice-register-tool,#receipt-extractor-tool,#bank-statement-tool,#pdf-sign-tool,#pdf-compress-tool{border-top-color:#7775e8}
+.site-footer{background:#14243b;border-color:#243851}
+.site-footer .footer-brand .nav-brand span{color:#8f9bff}
+.seo-panel a,footer a{color:#4338ca}
+@media(max-width:520px){
+ .app{width:min(100% - 20px,1200px)}
+ .hero-search{padding:34px 16px;border-radius:19px}
+ .hero-search h1{letter-spacing:-1.35px}
+ .site-nav{border-radius:14px}
+ .tool-directory,.business-workspace,.why-ledgerlift{border-radius:16px}
+}
