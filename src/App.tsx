@@ -609,6 +609,21 @@ export default function App() {
           <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
         </section>
       )}
+      <section className="showcase-video" aria-labelledby="showcase-video-title">
+        <div className="showcase-video-copy">
+          <p className="eyebrow">SEE HOW IT WORKS</p>
+          <h2 id="showcase-video-title">Watch LedgerLift in action</h2>
+          <p>See how LedgerLift helps turn everyday documents into useful, organised files — quickly and simply.</p>
+        </div>
+        <div className="showcase-video-frame">
+          <video controls playsInline preload="metadata" aria-label="LedgerLift product demonstration with voiceover">
+            <source src="/ledgerlift-showcase.mp4" type="video/mp4" />
+            Your browser does not support HTML video.
+          </video>
+          <p className="showcase-video-note">Use the player controls to hear the voiceover. Sound is off until you press play.</p>
+        </div>
+      </section>
+
       <section className="business-workspace" id="business-documents" aria-labelledby="business-workspace-title">
         <div className="business-workspace-heading">
           <p className="eyebrow">MORE THAN PDF CONVERSION</p>
