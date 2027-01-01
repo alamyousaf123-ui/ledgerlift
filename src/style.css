@@ -365,3 +365,39 @@ input:focus-visible,button:focus-visible,a:focus-visible{outline-color:rgba(15,1
  .site-nav{border-radius:14px}
  .tool-directory,.business-workspace,.why-ledgerlift{border-radius:16px}
 }
+
+
+/* LedgerLift responsive structural homepage redesign */
+.app{width:min(100% - 40px,1240px)}
+.hero-search.hero-split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);align-items:center;gap:clamp(28px,5vw,64px);padding:clamp(34px,5vw,64px);text-align:left;overflow:hidden}
+.hero-copy{min-width:0;position:relative;z-index:1}
+.hero-copy h1{max-width:650px;font-size:clamp(38px,5.2vw,62px);line-height:1.04;letter-spacing:-2.5px;margin:12px 0 18px}
+.hero-copy>p:not(.eyebrow){max-width:610px;font-size:16px;line-height:1.7}
+.hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin:24px 0 25px}
+.hero-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:750;text-decoration:none;transition:transform .15s ease,background .15s ease}
+.hero-actions a:hover{transform:translateY(-1px)}
+.hero-actions .hero-primary{background:#0f8b83;color:#fff;box-shadow:0 7px 16px rgba(15,139,131,.18)}
+.hero-actions .hero-primary:hover{background:#116b68}
+.hero-actions .hero-secondary{border:1px solid #cbd8e5;background:#fff;color:#20364c}
+.hero-copy .tool-search-label{display:block;margin-bottom:8px}
+.hero-copy .tool-search-box{max-width:580px}
+.hero-copy .hero-trust{justify-content:flex-start;gap:9px 15px}
+.hero-preview{position:relative;min-width:0;padding:22px;border:1px solid #dce9eb;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f1faf8 100%);box-shadow:0 22px 48px rgba(20,36,59,.12);transform:rotate(1deg)}
+.preview-topline{display:flex;align-items:center;gap:8px;padding-bottom:16px;border-bottom:1px solid #e4eeef;color:#718096;font-size:10px;font-weight:800;letter-spacing:1.1px}
+.preview-dot{width:8px;height:8px;border-radius:50%;background:#19a58f;box-shadow:0 0 0 4px #dcf5ee}
+.preview-status{margin-left:auto;padding:5px 9px;border-radius:20px;background:#e2f7ef;color:#087f62;font-size:10px;letter-spacing:0}
+.preview-flow{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:8px;padding:24px 0 18px}
+.preview-file{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;padding:15px 12px;border:1px solid #e3eaf0;border-radius:13px;background:#fff;box-shadow:0 5px 14px rgba(20,36,59,.04)}
+.preview-file .file-symbol{display:grid;place-items:center;width:42px;height:46px;border-radius:8px;background:#fff0ed;color:#d94e43;font-size:12px;font-weight:900}
+.preview-xls .file-symbol{background:#e4f5e9;color:#16834b}
+.preview-file strong{color:#20364c;font-size:12px}
+.preview-file small{color:#718096;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.preview-arrow{text-align:center;color:#0f8b83;font-size:24px;font-weight:800}
+.preview-data{padding:13px 14px;border:1px solid #e3ecee;border-radius:12px;background:rgba(255,255,255,.8)}
+.preview-data>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #edf2f3;font-size:11px}
+.preview-data>div:last-child{border:0}
+.preview-data span{color:#718096}.preview-data strong{color:#26364b;text-align:right}
+.preview-footnote{margin:13px 0 0;color:#82909e;text-align:center;font-size:10px}
+#all-tools,#business-documents{scroll-margin-top:22px}
+@media(max-width:900px){.hero-search.hero-split{grid-template-columns:1fr;gap:30px}.hero-copy h1{max-width:720px}.hero-preview{max-width:560px;width:100%;justify-self:center;transform:none}}
+@media(max-width:520px){.app{width:min(100% - 20px,1240px)}.hero-search.hero-split{padding:29px 17px;gap:24px}.hero-copy h1{font-size:clamp(35px,10vw,46px);letter-spacing:-1.7px}.hero-copy>p:not(.eyebrow){font-size:14px}.hero-actions{gap:8px}.hero-actions a{min-height:43px;padding:0 13px;font-size:12px}.hero-preview{padding:15px;border-radius:15px}.preview-flow{gap:5px}.preview-file{padding:12px 9px}.preview-data{padding:10px}}
