@@ -124,6 +124,7 @@ export default function App() {
   const [data, setData] = useState<InvoiceData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showAllTools, setShowAllTools] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState("");
@@ -577,7 +578,8 @@ export default function App() {
             {name:"Sign PDF",desc:"Add a drawn signature to a selected page.",href:"#pdf-sign-tool",category:"Edit",keywords:"sign signature e-sign electronic signing"}
           ];
           const q = toolSearch.trim().toLowerCase();
-          const visible = tools.filter(tool => !q || (tool.name+" "+tool.desc+" "+tool.keywords+" "+tool.category).toLowerCase().includes(q));
+          const matching = tools.filter(tool => !q || (tool.name+" "+tool.desc+" "+tool.keywords+" "+tool.category).toLowerCase().includes(q));
+          const visible = q || showAllTools ? matching : matching.filter(tool => tool.category === "Popular");
           const groups = ["Popular","Finance","Convert","Organise","Edit"];
           return <div className="tool-directory-results" aria-live="polite">
             {groups.map(group => {
@@ -593,7 +595,8 @@ export default function App() {
               </div>;
             })}
             {visible.length === 0 && <div className="no-tool-results"><strong>No matching tool found.</strong><p>Try a different word, such as “convert”, “rotate”, “image” or “Excel”.</p><button type="button" onClick={() => setToolSearch("")}>Show all tools</button></div>}
-            <p className="tool-result-count">{visible.length} {visible.length === 1 ? "tool" : "tools"} found</p>
+            <p className="tool-result-count">{q ? `${visible.length} matching ${visible.length === 1 ? "tool" : "tools"}` : showAllTools ? `${visible.length} tools available` : `Showing ${visible.length} popular tools`}</p>
+            {!q && <button type="button" className="directory-toggle" onClick={() => setShowAllTools(current => !current)}>{showAllTools ? "Show popular tools only" : "Explore all tools"}</button>}
           </div>;
         })()}
       </section>
