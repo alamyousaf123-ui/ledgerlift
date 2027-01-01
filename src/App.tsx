@@ -515,18 +515,34 @@ export default function App() {
         <a className="nav-cta" href="#all-tools">Find a tool</a>
       </nav>
 
-      <section className="hero-search" id="top">
-        <p className="eyebrow">YOUR EVERYDAY PDF WORKSPACE</p>
-        <h1>PDF tools that make everyday business paperwork easier</h1>
-        <p>Convert, organise and improve PDFs, then turn invoices and receipts into useful spreadsheets. Find the right tool and get straight to work.</p>
-        <label className="tool-search-label" htmlFor="tool-search">What would you like to do?</label>
-        <div className="tool-search-box">
-          <span aria-hidden="true">⌕</span>
-          <input id="tool-search" type="search" value={toolSearch} onChange={(event) => setToolSearch(event.target.value)} placeholder="Search tools, e.g. merge PDF, PDF to Word..." autoComplete="off" />
-          {toolSearch && <button type="button" className="clear-search" onClick={() => setToolSearch("")} aria-label="Clear search">×</button>}
+      <section className="hero-search hero-split" id="top">
+        <div className="hero-copy">
+          <p className="eyebrow">THE SMARTER WAY TO HANDLE PAPERWORK</p>
+          <h1>Less paperwork. More time for your business.</h1>
+          <p>Convert, organise and improve PDFs in one simple workspace. Turn invoices and receipts into useful spreadsheets, and find the right document tool without the hassle.</p>
+          <div className="hero-actions">
+            <a className="hero-primary" href="#all-tools">Explore all PDF tools</a>
+            <a className="hero-secondary" href="#business-documents">Explore business tools</a>
+          </div>
+          <label className="tool-search-label" htmlFor="tool-search">Find the tool you need</label>
+          <div className="tool-search-box">
+            <span aria-hidden="true">⌕</span>
+            <input id="tool-search" type="search" value={toolSearch} onChange={(event) => setToolSearch(event.target.value)} placeholder="Search tools, e.g. merge PDF, invoice to Excel..." autoComplete="off" />
+            {toolSearch && <button type="button" className="clear-search" onClick={() => setToolSearch("")} aria-label="Clear search">×</button>}
+          </div>
+          <div className="hero-trust">
+            <span>✓ First invoice export free</span><span>✓ No monthly subscription</span><span>✓ Files processed in your browser for supported tools</span>
+          </div>
         </div>
-        <div className="hero-trust">
-          <span>✓ First invoice export free</span><span>✓ No monthly subscription</span><span>✓ Files processed in your browser for supported tools</span>
+        <div className="hero-preview" aria-label="Illustration of an invoice being converted into a spreadsheet">
+          <div className="preview-topline"><span className="preview-dot"></span><span>DOCUMENT WORKFLOW</span><span className="preview-status">Ready</span></div>
+          <div className="preview-flow">
+            <div className="preview-file preview-pdf"><span className="file-symbol">PDF</span><strong>Invoice</strong><small>Northstar Supplies</small></div>
+            <div className="preview-arrow" aria-hidden="true">→</div>
+            <div className="preview-file preview-xls"><span className="file-symbol">XLS</span><strong>Spreadsheet</strong><small>Invoice data</small></div>
+          </div>
+          <div className="preview-data"><div><span>Invoice number</span><strong>INV-1048</strong></div><div><span>Supplier</span><strong>Northstar Supplies</strong></div><div><span>Total</span><strong>£1,250.00</strong></div></div>
+          <p className="preview-footnote">A clearer way from document to data.</p>
         </div>
       </section>
 
