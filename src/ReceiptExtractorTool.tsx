@@ -2,7 +2,7 @@ import { useState } from "react";
 import { extractReceipt } from "./extract";
 import * as XLSX from "xlsx";
 
-type Receipt = { fileName: string; merchant: string; date: string; reference: string; total: string; currency: string; review: string };
+type Receipt = { fileName: string; merchant: string; date: string; reference: string; netAmount: string; vatAmount: string; vatRate: string; total: string; currency: string; review: string };
 
 export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCredit: () => Promise<void> }) {
   const [files, setFiles] = useState<File[]>([]);
@@ -26,12 +26,15 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
             merchant: data.supplier,
             date: data.invoiceDate,
             reference: data.invoiceNumber,
+            netAmount: data.netAmount,
+            vatAmount: data.vatAmount,
+            vatRate: data.vatRate,
             total: data.total,
             currency: data.currency,
             review: [data.supplier, data.invoiceDate, data.total].every(v => v && v !== "Not found") ? "Review" : "Needs review",
           });
         } catch {
-          results.push({ fileName: file.name, merchant: "Not found", date: "Not found", reference: "Not found", total: "Not found", currency: "Not found", review: "Could not read" });
+          results.push({ fileName: file.name, merchant: "Not found", date: "Not found", reference: "Not found", netAmount: "Not found", vatAmount: "Not found", vatRate: "Not found", total: "Not found", currency: "Not found", review: "Could not read" });
         }
         setRows([...results]);
       }
@@ -46,7 +49,9 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
       const sheet = XLSX.utils.json_to_sheet(rows.map(row => ({
         "Source file": row.fileName, "Merchant / supplier": row.merchant,
         "Date": row.date, "Receipt / invoice reference": row.reference,
-        "Total as printed": row.total, "Currency": row.currency, "Review status": row.review,
+        "Net amount (as printed)": row.netAmount, "VAT amount (as printed)": row.vatAmount,
+        "VAT rate (as printed)": row.vatRate, "Total (as printed)": row.total,
+        "Currency": row.currency, "Review status": row.review,
       })));
       const book = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(book, sheet, "Receipts");
@@ -79,7 +84,7 @@ export default function ReceiptExtractorTool({ onConsumeCredit }: { onConsumeCre
       <button type="button" onClick={extractReceipts} disabled={!files.length || busy}>{busy ? "Extracting…" : "Extract receipt details"}</button>
       {progress && <p role="status" aria-live="polite">{progress}</p>}
       {rows.length > 0 && <>
-        <div className="table-wrap"><table><thead><tr><th>Merchant</th><th>Date</th><th>Reference</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead><tbody>{rows.map((row, index) => <tr key={index}><td>{row.merchant}</td><td>{row.date}</td><td>{row.reference}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.review}</td></tr>)}</tbody></table></div>
+        <div className="table-wrap"><table><thead><tr><th>Merchant</th><th>Date</th><th>Reference</th><th>Net</th><th>VAT</th><th>VAT rate</th><th>Total</th><th>Currency</th><th>Review</th></tr></thead><tbody>{rows.map((row, index) => <tr key={index}><td>{row.merchant}</td><td>{row.date}</td><td>{row.reference}</td><td>{row.netAmount}</td><td>{row.vatAmount}</td><td>{row.vatRate}</td><td>{row.total}</td><td>{row.currency}</td><td>{row.review}</td></tr>)}</tbody></table></div>
         <button type="button" onClick={exportReceipts} disabled={busy}>{busy ? "Preparing export…" : "Download expense register (1 credit)"}</button>
       </>}
       {message && <p role="status">{message}</p>}
