@@ -547,6 +547,21 @@ export default function App() {
         </div>
       </section>
 
+      <section className="showcase-video" aria-labelledby="showcase-video-title">
+        <div className="showcase-video-copy">
+          <p className="eyebrow">SEE HOW IT WORKS</p>
+          <h2 id="showcase-video-title">Watch LedgerLift in action</h2>
+          <p>See how LedgerLift helps turn everyday documents into useful, organised files — quickly and simply.</p>
+        </div>
+        <div className="showcase-video-frame">
+          <video controls playsInline preload="metadata" aria-label="LedgerLift product demonstration with voiceover">
+            <source src="/ledgerlift-showcase.mp4" type="video/mp4" />
+            Your browser does not support HTML video.
+          </video>
+          <p className="showcase-video-note">Use the player controls to hear the voiceover. Sound is off until you press play.</p>
+        </div>
+      </section>
+
       <section className="tool-directory" id="all-tools" aria-labelledby="tool-directory-title">
         <div className="directory-heading">
           <div><p className="eyebrow">EXPLORE LEDGERLIFT</p><h2 id="tool-directory-title">Find the right tool for the job</h2><p>Pick a tool below to jump straight to it. Search matches tool names and common tasks.</p></div>
@@ -556,8 +571,8 @@ export default function App() {
           const tools = [
             {name:"PDF to Excel",desc:"Extract invoice details into a spreadsheet.",href:"#invoice-tool",category:"Popular",keywords:"invoice convert excel xlsx spreadsheet data extraction"},
             {name:"Bulk invoice register",desc:"Extract multiple PDF invoices into one Excel register.",href:"#invoice-register-tool",category:"Popular",keywords:"bulk invoice register accounts payable bookkeeping supplier finance batch VAT"},
-            {name:"Bank statement to Excel",desc:"Organise bank transactions into a reviewable spreadsheet.",href:"#bank-statement-tool",category:"Finance",keywords:"bank statement csv excel transactions money in out reconciliation"},
-            {name:"Receipt and expense extraction",desc:"Extract receipt details into an expense register.",href:"#receipt-extractor-tool",category:"Finance",keywords:"receipt expense OCR merchant supplier date total batch"},
+            {name:"Bank statement to Excel",desc:"Organise bank transactions into a reviewable spreadsheet.",href:"#bank-statement-tool",category:"Popular",keywords:"bank statement csv excel transactions money in out reconciliation"},
+            {name:"Receipt and expense extraction",desc:"Extract receipt details into an expense register.",href:"#receipt-extractor-tool",category:"Popular",keywords:"receipt expense OCR merchant supplier date total batch"},
             {name:"Merge PDF",desc:"Combine multiple PDFs into one file.",href:"#merge-pdf-tool",category:"Popular",keywords:"join combine merge documents"},
             {name:"Split PDF",desc:"Separate a PDF into individual pages.",href:"#split-pdf-tool",category:"Popular",keywords:"separate divide pages extract"},
             {name:"PDF to Word, PowerPoint and more",desc:"Export PDF text to DOCX, PPTX, TXT, CSV, HTML or RTF.",href:"#pdf-export-tools",category:"Convert",keywords:"word docx powerpoint pptx text csv html rtf"},
@@ -612,21 +627,6 @@ export default function App() {
           <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
         </section>
       )}
-      <section className="showcase-video" aria-labelledby="showcase-video-title">
-        <div className="showcase-video-copy">
-          <p className="eyebrow">SEE HOW IT WORKS</p>
-          <h2 id="showcase-video-title">Watch LedgerLift in action</h2>
-          <p>See how LedgerLift helps turn everyday documents into useful, organised files — quickly and simply.</p>
-        </div>
-        <div className="showcase-video-frame">
-          <video controls playsInline preload="metadata" aria-label="LedgerLift product demonstration with voiceover">
-            <source src="/ledgerlift-showcase.mp4" type="video/mp4" />
-            Your browser does not support HTML video.
-          </video>
-          <p className="showcase-video-note">Use the player controls to hear the voiceover. Sound is off until you press play.</p>
-        </div>
-      </section>
-
       <section className="business-workspace" id="business-documents" aria-labelledby="business-workspace-title">
         <div className="business-workspace-heading">
           <p className="eyebrow">MORE THAN PDF CONVERSION</p>
@@ -648,12 +648,6 @@ export default function App() {
           <div><strong>Privacy-minded</strong><p>Supported tools process files in your browser. Check each tool's description for its processing method.</p></div>
           <div><strong>Flexible pricing</strong><p>Try an invoice export free, then use one-off credit packs. No monthly subscription.</p></div>
         </div>
-      </section>
-
-      <section className="steps-panel" aria-label="How LedgerLift works">
-        <div><span className="step-number">1</span><strong>Choose your invoice</strong><p>Select a PDF from your device.</p></div>
-        <div><span className="step-number">2</span><strong>Preview the details</strong><p>Check the five key invoice fields.</p></div>
-        <div><span className="step-number">3</span><strong>Download Excel</strong><p>Export your first spreadsheet free.</p></div>
       </section>
 
       {!isInstalled && (
