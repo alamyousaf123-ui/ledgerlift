@@ -517,8 +517,8 @@ export default function App() {
 
       <section className="hero-search" id="top">
         <p className="eyebrow">YOUR EVERYDAY PDF WORKSPACE</p>
-        <h1>Everything you need to work with documents</h1>
-        <p>Convert, organise and edit PDFs in one simple place. Choose a popular tool or search for exactly what you need.</p>
+        <h1>PDF tools that make everyday business paperwork easier</h1>
+        <p>Convert, organise and improve PDFs, then turn invoices and receipts into useful spreadsheets. Find the right tool and get straight to work.</p>
         <label className="tool-search-label" htmlFor="tool-search">What would you like to do?</label>
         <div className="tool-search-box">
           <span aria-hidden="true">⌕</span>
