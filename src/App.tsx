@@ -578,7 +578,7 @@ export default function App() {
           ];
           const q = toolSearch.trim().toLowerCase();
           const visible = tools.filter(tool => !q || (tool.name+" "+tool.desc+" "+tool.keywords+" "+tool.category).toLowerCase().includes(q));
-          const groups = ["Popular","Convert","Organise","Edit"];
+          const groups = ["Popular","Finance","Convert","Organise","Edit"];
           return <div className="tool-directory-results" aria-live="polite">
             {groups.map(group => {
               const matches = visible.filter(tool => tool.category === group);
