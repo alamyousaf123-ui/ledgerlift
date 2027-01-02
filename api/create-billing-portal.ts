@@ -1,12 +1,14 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
 
 export default async function handler(req: any, res: any) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed" }); }
   try {
+    const secretKey = process.env.STRIPE_SECRET_KEY;
+    if (!secretKey) return res.status(503).json({ error: "Billing management is not configured in this environment." });
+    const stripe = new Stripe(secretKey);
     const auth = req.headers.authorization || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     if (!token) return res.status(401).json({ error: "Please sign in first." });
