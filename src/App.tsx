@@ -616,17 +616,7 @@ export default function App() {
         </div>
       </section>
 
-      {purchasesEnabled && (
-        <section className="landing-pricing" aria-labelledby="landing-pricing-title">
-          <div><p className="eyebrow">SIMPLE ONE-OFF PRICING</p><h2 id="landing-pricing-title">Pay only when you need a conversion</h2><p>No monthly subscription. Try your first invoice export free, then choose a credit pack when you need more. LedgerLift is not VAT registered, so no VAT is added to these prices.</p></div>
-          <div className="landing-price-grid">
-            <a href="#customer-account" className="landing-price-card"><span>1 conversion</span><strong>£2.99</strong><small>One-off payment</small></a>
-            <a href="#customer-account" className="landing-price-card popular"><span>10 conversions</span><strong>£9.99</strong><small>One-off payment</small></a>
-            <a href="#customer-account" className="landing-price-card"><span>30 conversions</span><strong>£24.99</strong><small>One-off payment</small></a>
-          </div>
-          <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
-        </section>
-      )}
+
       <section className="business-workspace" id="business-documents" aria-labelledby="business-workspace-title">
         <div className="business-workspace-heading">
           <p className="eyebrow">MORE THAN PDF CONVERSION</p>
@@ -649,6 +639,18 @@ export default function App() {
           <div><strong>Flexible pricing</strong><p>Try an invoice export free, then use one-off credit packs. No monthly subscription.</p></div>
         </div>
       </section>
+
+      {purchasesEnabled && (
+        <section className="landing-pricing" aria-labelledby="landing-pricing-title">
+          <div><p className="eyebrow">SIMPLE ONE-OFF PRICING</p><h2 id="landing-pricing-title">Pay only when you need a conversion</h2><p>No monthly subscription. Try your first invoice export free, then choose a credit pack when you need more. LedgerLift is not VAT registered, so no VAT is added to these prices.</p></div>
+          <div className="landing-price-grid">
+            <a href="#customer-account" className="landing-price-card"><span>1 conversion</span><strong>£2.99</strong><small>One-off payment</small></a>
+            <a href="#customer-account" className="landing-price-card popular"><span>10 conversions</span><strong>£9.99</strong><small>One-off payment</small></a>
+            <a href="#customer-account" className="landing-price-card"><span>30 conversions</span><strong>£24.99</strong><small>One-off payment</small></a>
+          </div>
+          <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
+        </section>
+      )}
 
       {!isInstalled && (
         <section className="optional-panel install-section">
