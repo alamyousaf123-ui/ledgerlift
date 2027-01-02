@@ -555,7 +555,7 @@ export default function App() {
         </div>
         <div className="showcase-video-frame">
           <video controls playsInline preload="metadata" aria-label="LedgerLift product demonstration with voiceover">
-            <source src="/ledgerlift-showcase.mp4" type="video/mp4" />
+            <source src="https://d2jqrm6oza8nb6.cloudfront.net/datasets/87d6c0a6-68ca-4d41-b3d3-199a743fc075.mp4?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiZDhlNjQ3OTk5N2I1MzQ1NyIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5ODk5NTg2NX0.LSauGVWQCUf4QXkZJqmZBj0oKkfnRReKyFt8B8g6tZ4" type="video/mp4" />
             Your browser does not support HTML video.
           </video>
           <p className="showcase-video-note">Use the player controls to hear the voiceover. Sound is off until you press play.</p>
