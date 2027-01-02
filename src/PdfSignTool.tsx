@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument } from "pdf-lib";
 
 type Position = "left" | "center" | "right";
@@ -99,6 +100,7 @@ export default function PdfSignTool() {
         width,
         height,
       });
+      await authorizeToolUsage();
       downloadPdf(await pdf.save(), file.name.replace(/\.pdf$/i, "") + "-signed.pdf");
       setMessage("Your signed PDF has been downloaded. This adds a visible signature image; it is not a certificate-based digital signature.");
     } catch (error) {
