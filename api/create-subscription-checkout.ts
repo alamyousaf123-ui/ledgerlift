@@ -21,8 +21,9 @@ export default async function handler(req: any, res: any) {
     const plan = req.body?.plan;
     if (plan !== "pro" && plan !== "business") return res.status(400).json({ error: "Invalid subscription plan." });
 
-    const { data: entitlement } = await supabase.from("ledgerlift_entitlements")
+    const { data: entitlement, error: entitlementError } = await supabase.from("ledgerlift_entitlements")
       .select("stripe_customer_id,subscription_status").eq("user_id", user.id).maybeSingle();
+    if (entitlementError) throw entitlementError;
     if (entitlement?.subscription_status === "active" || entitlement?.subscription_status === "trialing") {
       return res.status(409).json({ error: "You already have an active subscription. Use Manage subscription instead." });
     }
@@ -47,7 +48,12 @@ export default async function handler(req: any, res: any) {
       subscription_data: { metadata: { ledgerlift_user_id: user.id, ledgerlift_plan: plan } },
       metadata: { ledgerlift_user_id: user.id, ledgerlift_plan: plan },
     });
-    await supabase.from("ledgerlift_entitlements").upsert({ user_id: user.id, stripe_customer_id: customerId }, { onConflict: "user_id" });
+    const { error: saveCustomerError } = await supabase.from("ledgerlift_entitlements")
+      .upsert({ user_id: user.id, stripe_customer_id: customerId }, { onConflict: "user_id" });
+    if (saveCustomerError) {
+      console.error("LedgerLift Stripe customer link could not be saved:", saveCustomerError);
+      return res.status(500).json({ error: "We couldn't finish setting up billing. Please try again." });
+    }
     return res.status(200).json({ url: session.url });
   } catch (error) {
     console.error("LedgerLift subscription checkout failed:", error);
