@@ -142,13 +142,6 @@ export default function App() {
   const [balanceRefreshKey, setBalanceRefreshKey] = useState(0);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
-  const [freeExportUsed, setFreeExportUsed] = useState(() => {
-    try {
-      return localStorage.getItem("ledgerlift_free_export_used_v1") === "true";
-    } catch {
-      return true;
-    }
-  });
 
   useEffect(() => {
     if (!supabase) return;
@@ -446,29 +439,9 @@ export default function App() {
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       };
 
-      // Give each browser one free export before asking the visitor to create an account.
-      if (!user) {
-        if (freeExportUsed) {
-          throw new Error("Your free invoice export on this browser has been used. Sign in above and choose a one-off credit pack for more conversions.");
-        }
-
-        downloadExcelFile();
-        try {
-          localStorage.setItem("ledgerlift_free_export_used_v1", "true");
-        } catch {
-          // Keep the free trial blocked for this page session if browser storage is unavailable.
-        }
-        setFreeExportUsed(true);
-        setDownloadRequestId(null);
-        setAuthMessage("Your free Excel export is ready. To convert another invoice, sign in, choose a one-off credit pack, then select Convert invoice again.");
-        return;
-      }
-
-      if (!supabase) {
-        throw new Error("Customer accounts are temporarily unavailable. Please try again later.");
-      }
-      if (credits === null || credits < 1) {
-        throw new Error("You need a conversion credit to download another Excel file. Choose a one-off credit pack above.");
+      // Usage is tied to the authenticated account, never browser storage.
+      if (!user || !supabase) {
+        throw new Error("Please sign in to use your two free daily conversions.");
       }
 
       const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
@@ -476,22 +449,39 @@ export default function App() {
         throw new Error("Your login session has expired. Please sign in again.");
       }
 
-      const response = await fetch("/api/consume-credit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${sessionData.session.access_token}`,
-        },
-        body: JSON.stringify({ requestId: downloadRequestId }),
-      });
-
-      const result = await response.json();
-      if (!response.ok || !result.success) {
-        if (typeof result.balance === "number") setCredits(result.balance);
-        throw new Error(result.error || "We couldn't use your credit. Please try again.");
+      // Purchased one-off credits remain usable. Otherwise use the server-controlled
+      // free/paid-plan allowance. Both endpoints are idempotent for this request ID.
+      if (credits !== null && credits > 0) {
+        const response = await fetch("/api/consume-credit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+          body: JSON.stringify({ requestId: downloadRequestId }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          if (typeof result.balance === "number") setCredits(result.balance);
+          throw new Error(result.error || "We couldn't use your credit. Please try again.");
+        }
+        setCredits(Number(result.balance));
+      } else {
+        const response = await fetch("/api/consume-allowance", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${sessionData.session.access_token}`,
+          },
+          body: JSON.stringify({ requestId: downloadRequestId }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "Your conversion allowance is unavailable.");
+        }
+        setAuthMessage(`Usage today/month: ${result.used} of ${result.limit} included conversions.`);
       }
 
-      setCredits(Number(result.balance));
       downloadExcelFile();
       setDownloadRequestId(null);
     } catch (err) {
