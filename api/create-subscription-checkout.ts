@@ -1,0 +1,54 @@
+import Stripe from "stripe";
+import { createClient } from "@supabase/supabase-js";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
+const prices: Record<string, string> = {
+  pro: "price_1UtHZYFjX87mW4F6c3lKcfDi",
+  business: "price_1UtHZbFjX87mW4F6PfpnZXC6",
+};
+
+export default async function handler(req: any, res: any) {
+  if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed" }); }
+  try {
+    const auth = req.headers.authorization || "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!token) return res.status(401).json({ error: "Please sign in first." });
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user?.email) return res.status(401).json({ error: "Your session has expired. Please sign in again." });
+    const plan = req.body?.plan;
+    if (plan !== "pro" && plan !== "business") return res.status(400).json({ error: "Invalid subscription plan." });
+
+    const { data: entitlement } = await supabase.from("ledgerlift_entitlements")
+      .select("stripe_customer_id,subscription_status").eq("user_id", user.id).maybeSingle();
+    if (entitlement?.subscription_status === "active" || entitlement?.subscription_status === "trialing") {
+      return res.status(409).json({ error: "You already have an active subscription. Use Manage subscription instead." });
+    }
+
+    let customerId = entitlement?.stripe_customer_id || undefined;
+    if (!customerId) {
+      const existing = await stripe.customers.list({ email: user.email, limit: 1 });
+      customerId = existing.data[0]?.id;
+    }
+    if (!customerId) {
+      const customer = await stripe.customers.create({ email: user.email, metadata: { ledgerlift_user_id: user.id } });
+      customerId = customer.id;
+    }
+
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      customer: customerId,
+      line_items: [{ price: prices[plan], quantity: 1 }],
+      success_url: (process.env.LEDGERLIFT_APP_URL || "https://ledgerlift-beige.vercel.app") + "/?subscription=success",
+      cancel_url: (process.env.LEDGERLIFT_APP_URL || "https://ledgerlift-beige.vercel.app") + "/?subscription=cancelled",
+      client_reference_id: user.id,
+      subscription_data: { metadata: { ledgerlift_user_id: user.id, ledgerlift_plan: plan } },
+      metadata: { ledgerlift_user_id: user.id, ledgerlift_plan: plan },
+    });
+    await supabase.from("ledgerlift_entitlements").upsert({ user_id: user.id, stripe_customer_id: customerId }, { onConflict: "user_id" });
+    return res.status(200).json({ url: session.url });
+  } catch (error) {
+    console.error("LedgerLift subscription checkout failed:", error);
+    return res.status(500).json({ error: "Unable to start subscription checkout. Please try again." });
+  }
+}
