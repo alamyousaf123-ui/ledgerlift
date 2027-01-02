@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { authorizeToolUsage } from "./authorizeToolUsage";
-import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 function save(bytes: Uint8Array) {
