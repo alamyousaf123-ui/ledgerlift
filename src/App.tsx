@@ -140,6 +140,12 @@ export default function App() {
   const [creditsLoading, setCreditsLoading] = useState(false);
   const [creditsError, setCreditsError] = useState("");
   const [balanceRefreshKey, setBalanceRefreshKey] = useState(0);
+  const [subscriptionPlan, setSubscriptionPlan] = useState("free");
+  const [subscriptionStatus, setSubscriptionStatus] = useState("inactive");
+  const [subscriptionPeriodEnd, setSubscriptionPeriodEnd] = useState<string | null>(null);
+  const [subscriptionBusy, setSubscriptionBusy] = useState(false);
+  const [subscriptionMessage, setSubscriptionMessage] = useState("");
+  const [monthlyUsage, setMonthlyUsage] = useState<number | null>(null);
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [downloadRequestId, setDownloadRequestId] = useState<string | null>(null);
 
@@ -227,6 +233,67 @@ export default function App() {
     window.addEventListener("focus", handleWindowFocus);
     return () => window.removeEventListener("focus", handleWindowFocus);
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadEntitlement() {
+      if (!supabase || !user) {
+        setSubscriptionPlan("free"); setSubscriptionStatus("inactive"); setSubscriptionPeriodEnd(null); setMonthlyUsage(null);
+        return;
+      }
+      const [{ data: entitlement }, usageResult] = await Promise.all([
+        supabase.from("ledgerlift_entitlements").select("plan,subscription_status,current_period_end").eq("user_id", user.id).maybeSingle(),
+        supabase.from("ledgerlift_usage_events").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+      ]);
+      if (!cancelled) {
+        setSubscriptionPlan(entitlement?.plan || "free");
+        setSubscriptionStatus(entitlement?.subscription_status || "inactive");
+        setSubscriptionPeriodEnd(entitlement?.current_period_end || null);
+        setMonthlyUsage(usageResult.count ?? 0);
+      }
+    }
+    loadEntitlement();
+    return () => { cancelled = true; };
+  }, [user, balanceRefreshKey]);
+
+  async function startSubscription(plan: "pro" | "business") {
+    if (!supabase || !user) { setSubscriptionMessage("Please sign in first."); return; }
+    setSubscriptionBusy(true); setSubscriptionMessage("");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch("/api/create-subscription-checkout", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ plan }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.url) throw new Error(result.error || "Unable to open checkout.");
+      window.location.assign(result.url);
+    } catch (err) {
+      setSubscriptionMessage(err instanceof Error ? err.message : "Unable to start subscription.");
+      setSubscriptionBusy(false);
+    }
+  }
+
+  async function manageSubscription() {
+    if (!supabase || !user) return;
+    setSubscriptionBusy(true); setSubscriptionMessage("");
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again.");
+      const response = await fetch("/api/create-billing-portal", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      });
+      const result = await response.json();
+      if (!response.ok || !result.url) throw new Error(result.error || "Unable to open subscription management.");
+      window.location.assign(result.url);
+    } catch (err) {
+      setSubscriptionMessage(err instanceof Error ? err.message : "Unable to open subscription management.");
+      setSubscriptionBusy(false);
+    }
+  }
 
   async function consumeRegisterCredit() {
     if (!user || !supabase) {
@@ -821,6 +888,23 @@ export default function App() {
             >
               {creditsLoading ? "Refreshing..." : "Refresh balance"}
             </button>
+
+            <section className="purchase-section" aria-labelledby="subscription-heading">
+              <h3 id="subscription-heading">Your plan and monthly usage</h3>
+              <p>Current plan: <strong>{subscriptionPlan === "pro" ? "Pro" : subscriptionPlan === "business" ? "Business" : "Free"}</strong> · Status: {subscriptionStatus}</p>
+              {subscriptionPeriodEnd && <p>Current billing period ends: {new Date(subscriptionPeriodEnd).toLocaleDateString("en-GB")}</p>}
+              <p>Tracked conversions this period: <strong>{monthlyUsage ?? "—"}</strong> {subscriptionPlan === "pro" ? "/ 200" : subscriptionPlan === "business" ? "/ 500" : "(free plan: 2 per day)"}</p>
+              {subscriptionPlan === "free" || (subscriptionStatus !== "active" && subscriptionStatus !== "trialing") ? (
+                <div className="credit-pack-list">
+                  <button type="button" className="purchase-button" onClick={() => startSubscription("pro")} disabled={subscriptionBusy}><span>LedgerLift Pro</span><strong>£8.99/month</strong><small>200 conversions per month</small></button>
+                  <button type="button" className="purchase-button" onClick={() => startSubscription("business")} disabled={subscriptionBusy}><span>LedgerLift Business</span><strong>£19.99/month</strong><small>500 conversions per month</small></button>
+                </div>
+              ) : (
+                <button type="button" onClick={manageSubscription} disabled={subscriptionBusy}>{subscriptionBusy ? "Opening..." : "Manage or cancel subscription"}</button>
+              )}
+              {subscriptionMessage && <p role="status">{subscriptionMessage}</p>}
+              <p className="purchase-note">Monthly allowances apply to conversions recorded by LedgerLift. Subscription cancellation is available through secure Stripe billing management. No VAT is added because LedgerLift is not VAT registered.</p>
+            </section>
 
             {purchasesEnabled ? (
               <div className="purchase-section">
