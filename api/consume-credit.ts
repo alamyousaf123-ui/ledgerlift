@@ -56,6 +56,17 @@ export default async function handler(req: any, res: any) {
       });
     }
 
+    // Include credit-funded conversions in the owner usage ledger as well.
+    if (!data.already_processed) {
+      const { data: entitlement } = await adminClient.from("ledgerlift_entitlements")
+        .select("plan").eq("user_id", authData.user.id).maybeSingle();
+      await adminClient.from("ledgerlift_usage_events").upsert({
+        user_id: authData.user.id,
+        request_id: requestId,
+        plan: entitlement?.plan || "free",
+      }, { onConflict: "user_id,request_id", ignoreDuplicates: true });
+    }
+
     return res.status(200).json({
       success: true,
       balance: Number(data.balance ?? 0),
