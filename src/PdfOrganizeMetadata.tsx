@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument } from "pdf-lib";
 
 function downloadPdf(bytes: Uint8Array, filename: string) {
@@ -42,6 +43,7 @@ export default function PdfOrganizeMetadata() {
       const output = await PDFDocument.create();
       const pages = await output.copyPages(source, values.map((value) => value - 1));
       pages.forEach((page) => output.addPage(page));
+      await authorizeToolUsage();
       downloadPdf(await output.save(), "LedgerLift-organised.pdf");
       setOrderMessage("Your pages have been rearranged and downloaded.");
     } catch (error) {
@@ -62,6 +64,7 @@ export default function PdfOrganizeMetadata() {
       if (subject.trim()) doc.setSubject(subject.trim());
       if (keywords.trim()) doc.setKeywords(keywords.split(",").map((word) => word.trim()).filter(Boolean));
       const output = await doc.save();
+      await authorizeToolUsage();
       downloadPdf(output, "LedgerLift-metadata-updated.pdf");
       setMetaMessage("Your PDF metadata has been updated and downloaded.");
     } catch {
