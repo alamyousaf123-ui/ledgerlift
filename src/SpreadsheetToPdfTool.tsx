@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import * as XLSX from "xlsx";
 
@@ -116,6 +117,7 @@ export default function SpreadsheetToPdfTool() {
       };
       drawTitle();
       rows.forEach((row, index) => drawRow(row, index === 0));
+      await authorizeToolUsage();
       downloadPdf(await pdf.save());
       setMessage(`Converted ${rows.length} rows from “${sheet}” into a PDF. Basic cell values are retained; formulas, styling, charts, images and exact print layout are not.`);
     } catch (error) {
