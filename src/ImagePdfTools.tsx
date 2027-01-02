@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument } from "pdf-lib";
 import JSZip from "jszip";
 import * as pdfjsLib from "pdfjs-dist";
@@ -54,6 +55,7 @@ export default function ImagePdfTools() {
       const output = await doc.save();
       const safeBytes = new Uint8Array(output.byteLength);
       safeBytes.set(output);
+      await authorizeToolUsage();
       downloadBlob(new Blob([safeBytes.buffer], { type: "application/pdf" }), "LedgerLift-images.pdf");
       setMessage("Your images have been combined into a PDF.");
     } catch { setMessage("One or more images could not be opened. Try JPG or PNG, or another format supported by your browser."); }
@@ -76,6 +78,7 @@ export default function ImagePdfTools() {
         zip.file(`page-${String(i).padStart(3, "0")}.${imageFormat === "image/jpeg" ? "jpg" : "png"}`, blob);
         canvas.width = 0; canvas.height = 0;
       }
+      await authorizeToolUsage();
       downloadBlob(await zip.generateAsync({ type: "blob" }), `LedgerLift-pages-as-${imageFormat === "image/jpeg" ? "JPG" : "PNG"}.zip`);
       setMessage(`Converted ${doc.numPages} pages to ${imageFormat === "image/jpeg" ? "JPG" : "PNG"} images in a ZIP file.`);
     } catch { setMessage("We couldn't convert this PDF. Check that it is a valid, unencrypted file."); }
