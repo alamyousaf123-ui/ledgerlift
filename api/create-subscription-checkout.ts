@@ -1,7 +1,6 @@
 import Stripe from "stripe";
 import { createClient } from "@supabase/supabase-js";
 
-const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
 const prices: Record<string, string> = {
   pro: "price_1UtHZYFjX87mW4F6c3lKcfDi",
   business: "price_1UtHZbFjX87mW4F6PfpnZXC6",
@@ -11,8 +10,13 @@ export default async function handler(req: any, res: any) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed" }); }
   try {
     const secretKey = process.env.STRIPE_SECRET_KEY;
-    if (!secretKey) return res.status(503).json({ error: "Subscription checkout is not configured in this environment." });
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!secretKey || !supabaseUrl || !serviceKey) {
+      return res.status(503).json({ error: "Subscription checkout is not configured in this environment." });
+    }
     const stripe = new Stripe(secretKey);
+    const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
     const auth = req.headers.authorization || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     if (!token) return res.status(401).json({ error: "Please sign in first." });
