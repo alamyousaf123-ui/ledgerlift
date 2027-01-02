@@ -149,6 +149,8 @@ export default async function handler(req: any, res: any) {
   }
   try {
     const session = event.data.object as Stripe.Checkout.Session;
+    // Subscription checkouts are fulfilled by customer.subscription.* events; never treat them as credit packs.
+    if (session.mode === "subscription") return res.status(200).json({ received: true, message: "Subscription handled by subscription lifecycle webhook." });
     if (session.payment_status !== "paid") return res.status(200).json({ received: true, message: "Payment not yet paid" });
     if (session.currency !== "gbp") return res.status(400).json({ error: "Unexpected currency" });
     const creditPackages: Record<number, { credits: number; label: string }> = {
