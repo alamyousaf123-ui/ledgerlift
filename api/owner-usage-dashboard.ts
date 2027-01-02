@@ -21,7 +21,7 @@ export default async function handler(req: any, res: any) {
     admin.from("ledgerlift_usage_events").select("id,plan,created_at", { count: "exact" }).gte("created_at", monthStart).limit(10000),
     admin.from("ledgerlift_entitlements").select("plan,subscription_status,current_period_end"),
     admin.from("credit_balances").select("balance"),
-    admin.from("credit_transactions").select("created_at,amount,type").gte("created_at", monthStart).limit(10000),
+    admin.from("credit_transactions").select("created_at").gte("created_at", monthStart).limit(10000),
   ]);
   const failure = [users, usage, entitlements, credits, transactions].find(x => x.error);
   if (failure?.error) { console.error("Owner dashboard query failed", failure.error); return res.status(500).json({ error: "Unable to load dashboard data." }); }
