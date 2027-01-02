@@ -12,6 +12,9 @@ export type InvoiceData = {
   supplier: string;
   total: string;
   currency: string;
+  netAmount: string;
+  vatAmount: string;
+  vatRate: string;
 };
 
 type TextItem = { x: number; y: number; text: string };
@@ -213,6 +216,29 @@ function findTotal(lines: string[]): string {
   return "Not found";
 }
 
+function findLabeledAmount(lines: string[], labels: RegExp[]): string {
+  const money = /(?:£|€|\$|GBP|EUR|USD)?\s*([0-9]{1,3}(?:[, ][0-9]{3})*(?:[.,][0-9]{2})|[0-9]+(?:[.,][0-9]{2}))/i;
+  for (const label of labels) {
+    for (const line of lines) {
+      if (!label.test(line)) continue;
+      const remainder = line.replace(label, "");
+      const match = remainder.match(money);
+      if (match) return match[1].replace(/[ ,]/g, "").replace(/,(?=\d{2}$)/, ".");
+    }
+  }
+  return "Not found";
+}
+
+function findVatRate(lines: string[]): string {
+  for (const line of lines) {
+    if (/\b(?:vat|tax)\b/i.test(line)) {
+      const match = line.match(/\b(\d{1,2}(?:\.\d{1,2})?)\s*%/);
+      if (match) return match[1] + "%";
+    }
+  }
+  return "Not found";
+}
+
 function findCurrency(text: string): string {
   if (/€|\bEUR\b/i.test(text)) return "€";
   if (/\$|\bUSD\b/i.test(text)) return "$";
@@ -314,22 +340,25 @@ async function extractWithOcr(
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
 
-      await page.render({
-        canvasContext: context,
-        viewport,
-      }).promise;
+      try {
+        await page.render({
+          canvasContext: context,
+          viewport,
+        }).promise;
 
-      const result = await worker.recognize(canvas);
+        const result = await worker.recognize(canvas);
 
-      ocrLines.push(
-        ...cleanText(result.data.text)
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean)
-      );
-
-      canvas.width = 0;
-      canvas.height = 0;
+        ocrLines.push(
+          ...cleanText(result.data.text)
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+        );
+      } finally {
+        // Release the rendered page bitmap even if rendering or OCR fails.
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     }
   } finally {
     await worker.terminate();
@@ -338,31 +367,76 @@ async function extractWithOcr(
   return ocrLines;
 }
 
-export async function extractInvoice(file: File): Promise<InvoiceData> {
-  const buffer = await file.arrayBuffer();
+async function readPdfLines(file: File): Promise<string[]> {
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(await file.arrayBuffer()),
+  });
+  const pdf = await loadingTask.promise;
 
-  const pdf = await pdfjsLib.getDocument({
-    data: new Uint8Array(buffer),
-  }).promise;
-
-  let lines = await extractPdfText(pdf);
-  const selectableText = cleanText(lines.join("\n"));
-
-  // Image-only scans have little or no selectable text. Use OCR only when needed.
-  if (selectableText.replace(/\s/g, "").length < 40) {
-    const ocrLines = await extractWithOcr(pdf);
-    if (ocrLines.length) {
-      lines = ocrLines;
+  try {
+    let lines = await extractPdfText(pdf);
+    const selectableText = cleanText(lines.join("\n"));
+    // Image-only scans have little or no selectable text. Use OCR only when needed.
+    if (selectableText.replace(/\s/g, "").length < 40) {
+      const ocrLines = await extractWithOcr(pdf);
+      if (ocrLines.length) lines = ocrLines;
     }
+    return lines;
+  } finally {
+    // Release PDF.js workers and document resources after every file.
+    await pdf.destroy();
   }
+}
 
+export async function extractInvoice(file: File): Promise<InvoiceData> {
+  const lines = await readPdfLines(file);
   const fullText = cleanText(lines.join("\n"));
-
   return {
     invoiceNumber: findInvoiceNumber(lines),
     invoiceDate: findDate(lines),
     supplier: findSupplier(lines),
     total: findTotal(lines),
     currency: findCurrency(fullText),
+    netAmount: findLabeledAmount(lines, [/\b(?:net amount|net total|subtotal|sub-total|sub total)\b/i]),
+    vatAmount: findLabeledAmount(lines, [/\b(?:vat amount|total vat|vat total|tax amount|sales tax)\b/i]),
+    vatRate: findVatRate(lines),
+  };
+}
+
+export async function extractReceipt(file: File): Promise<InvoiceData> {
+  const lines = await readPdfLines(file);
+  const fullText = cleanText(lines.join("\n"));
+  const receiptDateLabels = /\b(?:transaction date|purchase date|receipt date|date of purchase|date)\b/i;
+  const datePattern = /\b(?:\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}|\d{4}[\/.\-]\d{1,2}[\/.\-]\d{1,2}|\d{1,2}\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s*,?\s*\d{4})\b/i;
+  let receiptDate = "Not found";
+  for (let i = 0; i < lines.length; i++) {
+    if (!receiptDateLabels.test(lines[i])) continue;
+    const sameLine = lines[i].replace(receiptDateLabels, "").match(datePattern);
+    const nextLine = lines[i + 1]?.match(datePattern);
+    const found = sameLine ?? nextLine;
+    if (found) { receiptDate = found[0]; break; }
+  }
+  if (receiptDate === "Not found") {
+    for (const line of lines) {
+      const found = line.match(datePattern);
+      if (found) { receiptDate = found[0]; break; }
+    }
+  }
+  const referenceLabels = /\b(?:receipt|transaction|till|terminal|order)\s*(?:number|no\.?|#|id|reference|ref\.?)\s*[:#-]?\s*([A-Z0-9-]{3,})/i;
+  let reference = "Not found";
+  for (const line of lines) {
+    const found = line.match(referenceLabels);
+    if (found) { reference = found[1]; break; }
+  }
+  const merchant = findSupplier(lines);
+  return {
+    invoiceNumber: reference,
+    invoiceDate: receiptDate,
+    supplier: merchant,
+    total: findTotal(lines),
+    currency: findCurrency(fullText),
+    netAmount: findLabeledAmount(lines, [/\b(?:net|subtotal|sub-total|sub total)\b/i]),
+    vatAmount: findLabeledAmount(lines, [/\b(?:vat|tax)\s*(?:amount|total)\b/i]),
+    vatRate: findVatRate(lines),
   };
 }
