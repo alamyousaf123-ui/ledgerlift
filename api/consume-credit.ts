@@ -56,15 +56,25 @@ export default async function handler(req: any, res: any) {
       });
     }
 
-    // Include credit-funded conversions in the owner usage ledger as well.
-    if (!data.already_processed) {
-      const { data: entitlement } = await adminClient.from("ledgerlift_entitlements")
-        .select("plan").eq("user_id", authData.user.id).maybeSingle();
-      await adminClient.from("ledgerlift_usage_events").upsert({
-        user_id: authData.user.id,
-        request_id: requestId,
-        plan: entitlement?.plan || "free",
-      }, { onConflict: "user_id,request_id", ignoreDuplicates: true });
+    // Keep the usage ledger in sync even when a credit request is retried.
+    // If this write fails, return an error so the same idempotent request can retry it.
+    const { data: entitlement, error: entitlementError } = await adminClient
+      .from("ledgerlift_entitlements")
+      .select("plan")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+    if (entitlementError) {
+      console.error("Could not read LedgerLift plan for usage ledger:", entitlementError.message);
+      return res.status(500).json({ error: "Your credit was processed, but we couldn't update usage history. Please retry this download." });
+    }
+    const { error: usageError } = await adminClient.from("ledgerlift_usage_events").upsert({
+      user_id: authData.user.id,
+      request_id: requestId,
+      plan: entitlement?.plan || "free",
+    }, { onConflict: "user_id,request_id", ignoreDuplicates: true });
+    if (usageError) {
+      console.error("Could not record credit-funded usage:", usageError.message);
+      return res.status(500).json({ error: "Your credit was processed, but we couldn't update usage history. Please retry this download." });
     }
 
     return res.status(200).json({
