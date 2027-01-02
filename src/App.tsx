@@ -382,6 +382,20 @@ export default function App() {
     }
   }
 
+  async function authorizeToolUsage(requestId: string) {
+    if (!supabase || !user) throw new Error("Please sign in to use LedgerLift tools. Your account includes two free conversions per day.");
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData.session?.access_token) throw new Error("Your login session has expired. Please sign in again.");
+    const response = await fetch("/api/consume-allowance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionData.session.access_token}` },
+      body: JSON.stringify({ requestId }),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.error || "Your conversion allowance is unavailable.");
+    setBalanceRefreshKey((current) => current + 1);
+  }
+
   async function mergePdfs() {
     if (mergeFiles.length < 2 || mergeBusy) return;
     setMergeBusy(true);
@@ -396,6 +410,7 @@ export default function App() {
         pages.forEach((page) => merged.addPage(page));
       }
       const output = await merged.save();
+      await authorizeToolUsage(crypto.randomUUID());
       const safeBytes = new Uint8Array(output.byteLength);
       safeBytes.set(output);
       const blob = new Blob([safeBytes.buffer], { type: "application/pdf" });
@@ -440,6 +455,7 @@ export default function App() {
         zip.file(`page-${String(index + 1).padStart(3, "0")}.pdf`, safeBytes);
       }
       const archive = await zip.generateAsync({ type: "blob" });
+      await authorizeToolUsage(crypto.randomUUID());
       const url = URL.createObjectURL(archive);
       const link = document.createElement("a");
       link.href = url;
