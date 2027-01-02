@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument } from "pdf-lib";
 
 function download(bytes: Uint8Array, filename: string) {
@@ -30,6 +31,7 @@ export default function PdfOptimizeTool() {
         addDefaultPage: false,
         objectsPerTick: 50,
       });
+      await authorizeToolUsage();
       download(bytes, file.name.replace(/\.pdf$/i, "") + "-optimised.pdf");
       const before = file.size;
       const after = bytes.byteLength;
