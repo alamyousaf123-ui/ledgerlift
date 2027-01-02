@@ -119,7 +119,21 @@ export default async function handler(req: any, res: any) {
       const eventSubscription = event.data.object as Stripe.Subscription;
       // Stripe may retry or deliver lifecycle events out of order. Read the current
       // subscription from Stripe instead of applying potentially stale event payload.
-      const subscription = await stripe.subscriptions.retrieve(eventSubscription.id);
+      const eventSubscriptionCurrent = await stripe.subscriptions.retrieve(eventSubscription.id);
+      const eventCustomerId = typeof eventSubscriptionCurrent.customer === "string"
+        ? eventSubscriptionCurrent.customer : eventSubscriptionCurrent.customer.id;
+      // A customer can have more than one subscription record (for example after
+      // cancelling and resubscribing). Prefer the newest active subscription so a
+      // delayed event from an older subscription cannot downgrade the current plan.
+      const customerSubscriptions = await stripe.subscriptions.list({
+        customer: eventCustomerId,
+        status: "all",
+        limit: 100,
+      });
+      const activeSubscriptions = customerSubscriptions.data
+        .filter((item) => item.status === "active" || item.status === "trialing")
+        .sort((a, b) => b.created - a.created);
+      const subscription = activeSubscriptions[0] || eventSubscriptionCurrent;
       const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
       const userId = subscription.metadata?.ledgerlift_user_id;
       const plan = subscription.metadata?.ledgerlift_plan;
