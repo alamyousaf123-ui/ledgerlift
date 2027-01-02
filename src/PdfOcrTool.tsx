@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import * as pdfjsLib from "pdfjs-dist";
 import { createWorker } from "tesseract.js";
 
@@ -49,6 +50,7 @@ export default function PdfOcrTool() {
         canvas.height = 0;
       }
       const base = file.name.replace(/\.pdf$/i, "") || "LedgerLift-OCR";
+      await authorizeToolUsage();
       saveText(pages.join("\n\n"), `${base}-OCR.txt`);
       setMessage(`OCR complete. Text from ${pdf.numPages} page(s) has been downloaded as a text file. Check names, figures and dates against the original because OCR can make mistakes.`);
       setProgress("");
