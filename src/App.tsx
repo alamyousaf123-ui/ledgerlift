@@ -241,15 +241,38 @@ function MainApp() {
         setSubscriptionPlan("free"); setSubscriptionStatus("inactive"); setSubscriptionPeriodEnd(null); setMonthlyUsage(null);
         return;
       }
-      const [{ data: entitlement }, usageResult] = await Promise.all([
-        supabase.from("ledgerlift_entitlements").select("plan,subscription_status,current_period_end").eq("user_id", user.id).maybeSingle(),
-        supabase.from("ledgerlift_usage_events").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
-      ]);
+      const { data: entitlement, error: entitlementError } = await supabase
+        .from("ledgerlift_entitlements")
+        .select("plan,subscription_status,current_period_start,current_period_end")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (entitlementError) throw entitlementError;
+
+      const isPaidPlan =
+        (entitlement?.plan === "pro" || entitlement?.plan === "business") &&
+        (entitlement?.subscription_status === "active" || entitlement?.subscription_status === "trialing") &&
+        Boolean(entitlement?.current_period_start && entitlement?.current_period_end);
+      const usageQuery = supabase
+        .from("ledgerlift_usage_events")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id);
+      if (isPaidPlan) {
+        usageQuery
+          .gte("created_at", entitlement!.current_period_start!)
+          .lt("created_at", entitlement!.current_period_end!);
+      } else {
+        const todayUtc = new Date();
+        todayUtc.setUTCHours(0, 0, 0, 0);
+        usageQuery.gte("usage_day", todayUtc.toISOString().slice(0, 10));
+      }
+      const { count, error: usageError } = await usageQuery;
+      if (usageError) throw usageError;
+
       if (!cancelled) {
-        setSubscriptionPlan(entitlement?.plan || "free");
+        setSubscriptionPlan(isPaidPlan ? entitlement!.plan : "free");
         setSubscriptionStatus(entitlement?.subscription_status || "inactive");
         setSubscriptionPeriodEnd(entitlement?.current_period_end || null);
-        setMonthlyUsage(usageResult.count ?? 0);
+        setMonthlyUsage(count ?? 0);
       }
     }
     loadEntitlement();
