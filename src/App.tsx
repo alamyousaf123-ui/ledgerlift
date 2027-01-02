@@ -578,7 +578,7 @@ function MainApp() {
       }
 
       downloadExcelFile();
-      setDownloadRequestId(null);
+      // Keep this request ID so downloading the same conversion again is idempotent.
     } catch (err) {
       setError(err instanceof Error ? err.message : "The Excel file could not be downloaded.");
     } finally {
@@ -762,7 +762,7 @@ function MainApp() {
           </span>
           <div><h2>PDF to Excel</h2><p className="tool-subtitle">Upload your invoice and turn it into an Excel spreadsheet.</p></div>
         </div>
-        <p>Choose a PDF invoice to preview the invoice number, date, supplier, total and currency. Your first Excel export is free on this browser. No sign-up or payment card needed.</p>
+        <p>Choose a PDF invoice to preview the invoice number, date, supplier, total and currency. Sign in to get two free conversions each day. No payment card is required.</p>
         <p className="purchase-note">
           Your PDF is processed in your browser rather than uploaded to LedgerLift.
           Review the extracted fields against your original invoice before downloading.
