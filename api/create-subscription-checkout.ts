@@ -28,13 +28,22 @@ export default async function handler(req: any, res: any) {
       return res.status(409).json({ error: "You already have an active subscription. Use Manage subscription instead." });
     }
 
-    let customerId = entitlement?.stripe_customer_id || undefined;
-    if (!customerId) {
-      const existing = await stripe.customers.list({ email: user.email, limit: 1 });
-      customerId = existing.data[0]?.id;
+    // Only reuse a Stripe customer explicitly linked to this LedgerLift user.
+    // Email-only matching can attach another account's customer when addresses are shared.
+    let customerId: string | undefined;
+    if (entitlement?.stripe_customer_id) {
+      const linkedCustomer = await stripe.customers.retrieve(entitlement.stripe_customer_id);
+      if (!("deleted" in linkedCustomer) &&
+          linkedCustomer.metadata?.ledgerlift_user_id === user.id &&
+          linkedCustomer.email?.toLowerCase() === user.email.toLowerCase()) {
+        customerId = linkedCustomer.id;
+      }
     }
     if (!customerId) {
-      const customer = await stripe.customers.create({ email: user.email, metadata: { ledgerlift_user_id: user.id } });
+      const customer = await stripe.customers.create({
+        email: user.email,
+        metadata: { ledgerlift_user_id: user.id },
+      });
       customerId = customer.id;
     }
 
