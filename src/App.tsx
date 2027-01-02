@@ -243,7 +243,7 @@ function MainApp() {
       }
       const [{ data: entitlement }, usageResult] = await Promise.all([
         supabase.from("ledgerlift_entitlements").select("plan,subscription_status,current_period_end").eq("user_id", user.id).maybeSingle(),
-        supabase.from("ledgerlift_usage_events").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+        supabase.from("ledgerlift_usage_events").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()),
       ]);
       if (!cancelled) {
         setSubscriptionPlan(entitlement?.plan || "free");
