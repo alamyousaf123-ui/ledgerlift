@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import * as pdfjsLib from "pdfjs-dist";
 import { Document, Packer, Paragraph, HeadingLevel } from "docx";
 import pptxgen from "pptxgenjs";
@@ -58,21 +59,26 @@ export default function PdfExportTools() {
       }
       const base = file.name.replace(/\.pdf$/i, "") || "LedgerLift-export";
       if (format === "txt") {
+        await authorizeToolUsage();
         saveBlob(new Blob([pages.map((p, i) => `--- Page ${i + 1} ---\n${p}`).join("\n\n")], { type: "text/plain;charset=utf-8" }), base + ".txt");
       } else if (format === "csv") {
         const rows = [["Page", "Extracted text"], ...pages.map((p, i) => [String(i + 1), p])];
+        await authorizeToolUsage();
         saveBlob(new Blob([rows.map(row => row.map(csvCell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }), base + ".csv");
       } else if (format === "html") {
         const body = pages.map((p, i) => `<section><h2>Page ${i + 1}</h2><p>${htmlEscape(p)}</p></section>`).join("\n");
         const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${htmlEscape(base)}</title><body><main>${body}</main></body></html>`;
+        await authorizeToolUsage();
         saveBlob(new Blob([html], { type: "text/html;charset=utf-8" }), base + ".html");
       } else if (format === "rtf") {
         const body = pages.map((page, index) => `{\\b Page ${index + 1}}\\par\\par ${rtfText(page)}\\par\\par`).join("\n");
         const rtf = `{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Arial;}}\\f0\\fs22 ${body}}`;
+        await authorizeToolUsage();
         saveBlob(new Blob([rtf], { type: "application/rtf;charset=utf-8" }), base + ".rtf");
       } else if (format === "docx") {
         const children = pages.flatMap((p, i) => [new Paragraph({ text: `Page ${i + 1}`, heading: HeadingLevel.HEADING_1 }), new Paragraph(p || "[No selectable text on this page]")]);
         const doc = new Document({ sections: [{ children }] });
+        await authorizeToolUsage();
         saveBlob(await Packer.toBlob(doc), base + ".docx");
       } else {
         const pptx = new pptxgen();
@@ -83,6 +89,7 @@ export default function PdfExportTools() {
           slide.addText(p || "[No selectable text on this page]", { x: 0.6, y: 1, w: 12, h: 5.8, fontSize: 14, breakLine: false, valign: "top", margin: 0.1, fit: "shrink" });
         });
         const output = await pptx.write({ outputType: "blob" }) as Blob;
+        await authorizeToolUsage();
         saveBlob(output, base + ".pptx");
       }
       setMessage(`Export complete: ${pdf.numPages} page(s) exported. Text-based conversion preserves extracted text, not the original PDF layout or images. Scanned pages may need OCR first.`);
