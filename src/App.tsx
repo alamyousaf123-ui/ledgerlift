@@ -787,7 +787,7 @@ function MainApp() {
             <p>Supplier: {data.supplier}</p>
             <p>Total: {data.currency} {data.total}</p>
 
-            <button onClick={downloadExcel} disabled={downloadBusy || (Boolean(user) && (creditsLoading || (credits ?? 0) < 1 || !downloadRequestId))}>
+            <button onClick={downloadExcel} disabled={downloadBusy || (Boolean(user) && (creditsLoading || !downloadRequestId))}>
               Download Excel file
             </button>
           </div>
