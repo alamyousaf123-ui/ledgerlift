@@ -693,13 +693,13 @@ export default function App() {
         <div className="why-grid">
           <div><strong>Easy to use</strong><p>Choose a tool, add your file and follow the clear steps.</p></div>
           <div><strong>Privacy-minded</strong><p>Supported tools process files in your browser. Check each tool's description for its processing method.</p></div>
-          <div><strong>Flexible pricing</strong><p>Try an invoice export free, then use one-off credit packs. No monthly subscription.</p></div>
+          <div><strong>Flexible pricing</strong><p>Try an invoice export free, then use one-off credit packs. Monthly plans and one-off credit packs available.</p></div>
         </div>
       </section>
 
       {purchasesEnabled && (
         <section className="landing-pricing" aria-labelledby="landing-pricing-title">
-          <div><p className="eyebrow">SIMPLE ONE-OFF PRICING</p><h2 id="landing-pricing-title">Pay only when you need a conversion</h2><p>No monthly subscription. Try your first invoice export free, then choose a credit pack when you need more. LedgerLift is not VAT registered, so no VAT is added to these prices.</p></div>
+          <div><p className="eyebrow">SIMPLE ONE-OFF PRICING</p><h2 id="landing-pricing-title">Choose a plan that fits your document workload</h2><p>Start free with 2 conversions per day. Upgrade for 200 or 500 conversions per month. One-off credit packs remain available. LedgerLift is not VAT registered, so no VAT is added to these prices.</p></div>
           <div className="landing-price-grid">
             <a href="#customer-account" className="landing-price-card"><span>1 conversion</span><strong>£2.99</strong><small>One-off payment</small></a>
             <a href="#customer-account" className="landing-price-card popular"><span>10 conversions</span><strong>£9.99</strong><small>One-off payment</small></a>
@@ -909,7 +909,7 @@ export default function App() {
             {purchasesEnabled ? (
               <div className="purchase-section">
                 <h3>Buy conversion credits</h3>
-                <p>One-off payments. No monthly subscription. LedgerLift is not VAT registered, so no VAT is added to these prices.</p>
+                <p>One-off payments. One-off credit packs are also available. LedgerLift is not VAT registered, so no VAT is added to these prices.</p>
                 <div className="credit-pack-list">
                   <a
                     className="purchase-button"
@@ -981,8 +981,8 @@ export default function App() {
 
             {purchasesEnabled && (
               <div className="purchase-section public-pricing">
-                <h3>Simple one-off pricing</h3>
-                <p>Choose a conversion pack after signing in. No monthly subscription.</p>
+                <h3>Plans and one-off credits</h3>
+                <p>Choose a monthly plan or a one-off credit pack after signing in.</p>
                 <div className="credit-pack-list">
                   <div className="purchase-button">
                     <span>1 conversion</span>
