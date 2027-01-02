@@ -18,6 +18,10 @@ export default async function handler(req: any, res: any) {
       .select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
     if (readError) throw readError;
     if (!entitlement?.stripe_customer_id) return res.status(404).json({ error: "No subscription billing account was found." });
+    const customer = await stripe.customers.retrieve(entitlement.stripe_customer_id);
+    if (customer.deleted || customer.metadata?.ledgerlift_user_id !== user.id) {
+      return res.status(403).json({ error: "The billing account could not be verified for this user." });
+    }
     const portal = await stripe.billingPortal.sessions.create({
       customer: entitlement.stripe_customer_id,
       return_url: process.env.LEDGERLIFT_APP_URL || "https://ledgerlift-beige.vercel.app",
