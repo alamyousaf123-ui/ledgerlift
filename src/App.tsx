@@ -533,9 +533,20 @@ function MainApp() {
         throw new Error("Your login session has expired. Please sign in again.");
       }
 
+      // Read the latest balance at click time. The download button must not
+      // depend on the background balance-loading state on mobile browsers.
+      const { data: balanceData, error: balanceError } = await supabase
+        .from("credit_balances")
+        .select("balance")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      if (balanceError) throw balanceError;
+      const currentCredits = Number(balanceData?.balance ?? 0);
+      setCredits(currentCredits);
+
       // Purchased one-off credits remain usable. Otherwise use the server-controlled
       // free/paid-plan allowance. Both endpoints are idempotent for this request ID.
-      if (credits !== null && credits > 0) {
+      if (currentCredits > 0) {
         const response = await fetch("/api/consume-credit", {
           method: "POST",
           headers: {
@@ -788,7 +799,7 @@ function MainApp() {
             <p>Supplier: {data.supplier}</p>
             <p>Total: {data.currency} {data.total}</p>
 
-            <button onClick={downloadExcel} disabled={downloadBusy || creditsLoading}>
+            <button onClick={downloadExcel} disabled={downloadBusy}>
               Download Excel file
             </button>
           </div>
