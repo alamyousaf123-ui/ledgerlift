@@ -547,21 +547,6 @@ export default function App() {
         </div>
       </section>
 
-      <section className="showcase-video" aria-labelledby="showcase-video-title">
-        <div className="showcase-video-copy">
-          <p className="eyebrow">SEE HOW IT WORKS</p>
-          <h2 id="showcase-video-title">Watch LedgerLift in action</h2>
-          <p>See how LedgerLift helps turn everyday documents into useful, organised files — quickly and simply.</p>
-        </div>
-        <div className="showcase-video-frame">
-          <video controls playsInline preload="metadata" aria-label="LedgerLift product demonstration with voiceover">
-            <source src="https://d2jqrm6oza8nb6.cloudfront.net/datasets/87d6c0a6-68ca-4d41-b3d3-199a743fc075.mp4?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiZDhlNjQ3OTk5N2I1MzQ1NyIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5ODk5NTg2NX0.LSauGVWQCUf4QXkZJqmZBj0oKkfnRReKyFt8B8g6tZ4" type="video/mp4" />
-            Your browser does not support HTML video.
-          </video>
-          <p className="showcase-video-note">Use the player controls to hear the voiceover. Sound is off until you press play.</p>
-        </div>
-      </section>
-
       <section className="tool-directory" id="all-tools" aria-labelledby="tool-directory-title">
         <div className="directory-heading">
           <div><p className="eyebrow">EXPLORE LEDGERLIFT</p><h2 id="tool-directory-title">Find the right tool for the job</h2><p>Pick a tool below to jump straight to it. Search matches tool names and common tasks.</p></div>
@@ -614,6 +599,21 @@ export default function App() {
             {!q && <button type="button" className="directory-toggle" onClick={() => setShowAllTools(current => !current)}>{showAllTools ? "Show popular tools only" : "Explore all tools"}</button>}
           </div>;
         })()}
+      </section>
+
+      <section className="showcase-video" aria-labelledby="showcase-video-title">
+        <div className="showcase-video-copy">
+          <p className="eyebrow">SEE HOW IT WORKS</p>
+          <h2 id="showcase-video-title">Watch LedgerLift in action</h2>
+          <p>See how LedgerLift helps turn everyday documents into useful, organised files — quickly and simply.</p>
+        </div>
+        <div className="showcase-video-frame">
+          <video controls playsInline preload="metadata" aria-label="LedgerLift product demonstration with voiceover">
+            <source src="https://d2jqrm6oza8nb6.cloudfront.net/datasets/87d6c0a6-68ca-4d41-b3d3-199a743fc075.mp4?_jwt=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJrZXlIYXNoIjoiZDhlNjQ3OTk5N2I1MzQ1NyIsImJ1Y2tldCI6InJ1bndheS1kYXRhc2V0cyIsInN0YWdlIjoicHJvZCIsImV4cCI6MTc5ODk5NTg2NX0.LSauGVWQCUf4QXkZJqmZBj0oKkfnRReKyFt8B8g6tZ4" type="video/mp4" />
+            Your browser does not support HTML video.
+          </video>
+          <p className="showcase-video-note">Use the player controls to hear the voiceover. Sound is off until you press play.</p>
+        </div>
       </section>
 
       {purchasesEnabled && (
