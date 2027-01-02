@@ -32,7 +32,6 @@ export default function PdfAnnotateTool() {
       const font = await doc.embedFont(StandardFonts.Helvetica);
       target.drawText(text.trim() || "Note", { x: px, y: py, size: 14, font, color: rgb(0.08, 0.25, 0.45), maxWidth: Math.max(40, size.width - px) });
       await authorizeToolUsage();
-      await authorizeToolUsage();
       save(await doc.save());
       setMessage("Your annotation has been added and the PDF downloaded. The original file is unchanged.");
     } catch (error) {
