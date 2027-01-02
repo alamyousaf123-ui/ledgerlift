@@ -1046,10 +1046,10 @@ function MainApp() {
         <p>LedgerLift is a PDF invoice to Excel converter designed to help small businesses, sole traders and bookkeepers turn invoice documents into spreadsheet rows. It extracts five key fields: invoice number, invoice date, supplier, total and currency.</p>
         <h3>How the PDF invoice converter works</h3>
         <ol>
-          <li>Choose a PDF invoice from your device — no sign-up is needed for your first try.</li>
+          <li>Choose a PDF invoice from your device. Sign in to access your daily free conversion allowance.</li>
           <li>Preview the extracted invoice number, date, supplier, total and currency.</li>
-          <li>Download your first Excel file free on this browser.</li>
-          <li>Create an account and choose a one-off credit pack for further downloads.</li>
+          <li>Download your Excel file after your conversion has been authorised.</li>
+          <li>Sign in to use two free conversions each day, or choose a one-off credit pack for additional conversions.</li>
         </ol>
         <h3>Can LedgerLift read scanned invoice PDFs?</h3>
         <p>LedgerLift includes an OCR option for PDFs with little or no selectable text. OCR can misread faint scans, small print or similar characters, so always compare the invoice number, date and total with the original document.</p>
