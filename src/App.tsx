@@ -946,7 +946,7 @@ function MainApp() {
               <h3 id="subscription-heading">Your plan and monthly usage</h3>
               <p>Current plan: <strong>{subscriptionPlan === "pro" ? "Pro" : subscriptionPlan === "business" ? "Business" : "Free"}</strong> · Status: {subscriptionStatus}</p>
               {subscriptionPeriodEnd && <p>Current billing period ends: {new Date(subscriptionPeriodEnd).toLocaleDateString("en-GB")}</p>}
-              <p>Tracked conversions this period: <strong>{monthlyUsage ?? "—"}</strong> {subscriptionPlan === "pro" ? "/ 200" : subscriptionPlan === "business" ? "/ 500" : "(free plan: 2 per day)"}</p>
+              <p>{subscriptionPlan === "free" ? "Free conversions used today" : "Conversions used this billing period"}: <strong>{monthlyUsage ?? "—"}</strong> {subscriptionPlan === "pro" ? "/ 200" : subscriptionPlan === "business" ? "/ 500" : "/ 2"}</p>
               {subscriptionPlan === "free" || (subscriptionStatus !== "active" && subscriptionStatus !== "trialing") ? (
                 <div className="credit-pack-list">
                   <button type="button" className="purchase-button" onClick={() => startSubscription("pro")} disabled={subscriptionBusy}><span>LedgerLift Pro</span><strong>£8.99/month</strong><small>200 conversions per month</small></button>
