@@ -1,10 +1,7 @@
 import Stripe from "stripe";
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export const config = { api: { bodyParser: false } };
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
-const supabaseAnon = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_ANON_KEY!, { auth: { autoRefreshToken: false, persistSession: false } });
 
 async function getRawBody(req: any): Promise<Buffer> {
   const chunks: Buffer[] = [];
@@ -54,7 +51,7 @@ async function sendGa4Purchase(session: Stripe.Checkout.Session, purchase: { cre
   return { sent: true };
 }
 
-async function findUserByEmail(email: string) {
+async function findUserByEmail(supabase: SupabaseClient, email: string) {
   const target = email.trim().toLowerCase();
   for (let page = 1; page <= 100; page++) {
     const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
@@ -66,7 +63,7 @@ async function findUserByEmail(email: string) {
   return null;
 }
 
-async function sendPurchaseSignInEmail(eventId: string, userId: string, email: string, credits: number, packageLabel: string) {
+async function sendPurchaseSignInEmail(supabase: SupabaseClient, supabaseAnon: SupabaseClient, eventId: string, userId: string, email: string, credits: number, packageLabel: string) {
   const { error: insertError } = await supabase.from("purchase_email_notifications").upsert({
     stripe_event_id: eventId, user_id: userId, email, credits, status: "pending",
   }, { onConflict: "stripe_event_id", ignoreDuplicates: true });
@@ -108,7 +105,16 @@ export default async function handler(req: any, res: any) {
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Method not allowed" }); }
   const signature = req.headers["stripe-signature"];
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!signature || !webhookSecret) return res.status(400).json({ error: "Missing Stripe webhook configuration" });
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!signature || !webhookSecret || !stripeKey || !supabaseUrl || !serviceKey || !anonKey) {
+    return res.status(503).json({ error: "Payment processing is not configured in this environment." });
+  }
+  const stripe = new Stripe(stripeKey);
+  const supabase = createClient(supabaseUrl, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+  const supabaseAnon = createClient(supabaseUrl, anonKey, { auth: { autoRefreshToken: false, persistSession: false } });
   let event: Stripe.Event;
   try { event = stripe.webhooks.constructEvent(await getRawBody(req), signature, webhookSecret); }
   catch { return res.status(400).json({ error: "Invalid Stripe webhook signature" }); }
@@ -183,13 +189,13 @@ export default async function handler(req: any, res: any) {
     if (!purchase) return res.status(400).json({ error: "Unrecognised payment amount" });
     const email = session.customer_details?.email || session.customer_email;
     if (!email) return res.status(400).json({ error: "Customer email missing" });
-    const user = await findUserByEmail(email);
+    const user = await findUserByEmail(supabase, email);
     if (!user) return res.status(400).json({ error: "No matching LedgerLift account found" });
     const { data, error } = await supabase.rpc("fulfill_stripe_credit", {
       p_user_id: user.id, p_credits: purchase.credits, p_event_id: event.id, p_transaction_type: "stripe_payment",
     });
     if (error) throw error;
-    const emailResult = await sendPurchaseSignInEmail(event.id, user.id, email, purchase.credits, purchase.label);
+    const emailResult = await sendPurchaseSignInEmail(supabase, supabaseAnon, event.id, user.id, email, purchase.credits, purchase.label);
 
     // Stable Stripe session ID lets GA4 deduplicate purchase webhook retries.
     const analyticsResult = await sendGa4Purchase(session, purchase);
