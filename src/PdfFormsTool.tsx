@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument } from "pdf-lib";
 
 type FieldInfo = { name: string; kind: "text" | "checkbox" | "unsupported" };
@@ -56,6 +57,7 @@ export default function PdfFormsTool() {
         }
       }
       if (flatten) form.flatten();
+      await authorizeToolUsage();
       download(await doc.save(), "LedgerLift-form-completed.pdf");
       setMessage("Your completed PDF form has been downloaded.");
     } catch (error) {
