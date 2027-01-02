@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument } from "pdf-lib";
 
 function downloadPdf(bytes: Uint8Array, filename: string) {
@@ -43,6 +44,7 @@ export default function PdfCropTool() {
         const cropHeight = height * (1 - (Number(top) + Number(bottom)) / 100);
         page.setCropBox(x, y, cropWidth, cropHeight);
       });
+      await authorizeToolUsage();
       downloadPdf(await doc.save(), "LedgerLift-cropped.pdf");
       setMessage("Your cropped PDF has been downloaded. The original file was not changed.");
     } catch (error) {
