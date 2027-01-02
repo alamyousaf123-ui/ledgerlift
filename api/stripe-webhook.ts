@@ -113,6 +113,37 @@ export default async function handler(req: any, res: any) {
   try { event = stripe.webhooks.constructEvent(await getRawBody(req), signature, webhookSecret); }
   catch { return res.status(400).json({ error: "Invalid Stripe webhook signature" }); }
   if (event.livemode !== true) return res.status(400).json({ error: "Live webhook only accepts live-mode events" });
+
+  if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
+    try {
+      const subscription = event.data.object as Stripe.Subscription;
+      const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
+      const userId = subscription.metadata?.ledgerlift_user_id;
+      const plan = subscription.metadata?.ledgerlift_plan;
+      if (!userId || (plan !== "pro" && plan !== "business")) {
+        return res.status(400).json({ error: "Subscription is missing LedgerLift account metadata" });
+      }
+      const active = subscription.status === "active" || subscription.status === "trialing";
+      const periodStart = (subscription as any).current_period_start;
+      const periodEnd = (subscription as any).current_period_end;
+      const { error } = await supabase.from("ledgerlift_entitlements").upsert({
+        user_id: userId,
+        stripe_customer_id: customerId,
+        stripe_subscription_id: subscription.id,
+        plan: active ? plan : "free",
+        subscription_status: subscription.status,
+        current_period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
+        current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id" });
+      if (error) throw error;
+      return res.status(200).json({ received: true, subscriptionStatus: subscription.status, plan: active ? plan : "free" });
+    } catch (error) {
+      console.error("LedgerLift subscription webhook failed:", error);
+      return res.status(500).json({ error: "Subscription update failed" });
+    }
+  }
+
   if (event.type !== "checkout.session.completed" && event.type !== "checkout.session.async_payment_succeeded") {
     return res.status(200).json({ received: true });
   }
