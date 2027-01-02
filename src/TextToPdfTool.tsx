@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 function savePdf(bytes: Uint8Array) {
@@ -71,6 +72,7 @@ export default function TextToPdfTool() {
         }
         y -= 5;
       }
+      await authorizeToolUsage();
       savePdf(await pdf.save());
       setMessage(`Converted your document into a ${pdf.getPageCount()}-page PDF. Text and basic line breaks are retained; original spreadsheet or document styling is not.`);
     } catch (error) {
