@@ -557,7 +557,7 @@ function MainApp() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${sessionData.session.access_token}`,
           },
-          body: JSON.stringify({ requestId: downloadRequestId }),
+          body: JSON.stringify({ requestId }),
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
