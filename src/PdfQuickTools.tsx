@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 
 type Action = "rotate" | "extract" | "delete" | "watermark" | "number";
@@ -54,6 +55,7 @@ export default function PdfQuickTools() {
         const indices = action === "extract" ? selected : pdf.getPageIndices().filter((i) => !selected.includes(i));
         const copied = await output.copyPages(pdf, indices);
         copied.forEach((page) => output.addPage(page));
+        await authorizeToolUsage();
         savePdf(await output.save(), action === "extract" ? "LedgerLift-extracted-pages.pdf" : "LedgerLift-pages-removed.pdf");
         setMessage(action === "extract" ? "Selected pages exported." : "Selected pages removed.");
         return;
@@ -70,6 +72,7 @@ export default function PdfQuickTools() {
           page.drawText(`Page ${index + 1} of ${count}`, { x: size.width - 95, y: 20, size: 9, font, color: rgb(0.25, 0.25, 0.25) });
         });
       }
+      await authorizeToolUsage();
       savePdf(await pdf.save(), `LedgerLift-${action}.pdf`);
       setMessage("Done — your updated PDF has been downloaded.");
     } catch (error) {
