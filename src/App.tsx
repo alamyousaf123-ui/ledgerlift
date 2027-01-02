@@ -80,7 +80,7 @@ function trackLedgerLiftEvent(eventName: string, params: Record<string, string |
   if (typeof gtag === "function") gtag("event", eventName, params);
 }
 
-export default function App() {
+function MainApp() {
   const [file, setFile] = useState<File | null>(null);
   const [toolSearch, setToolSearch] = useState("");
   const [mergeFiles, setMergeFiles] = useState<File[]>([]);
@@ -1062,4 +1062,12 @@ export default function App() {
       </footer>
     </main>
   );
+}
+
+
+import OwnerDashboard from "./OwnerDashboard";
+
+export default function App() {
+  if (window.location.pathname === "/owner-dashboard") return <OwnerDashboard />;
+  return <MainApp />;
 }
