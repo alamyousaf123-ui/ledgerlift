@@ -64,6 +64,9 @@ begin
     raise exception 'Invalid usage request';
   end if;
 
+  -- Serialize quota checks per account so concurrent requests cannot overspend.
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 0));
+
   select * into v_existing
   from public.ledgerlift_usage_events
   where user_id = p_user_id and request_id = p_request_id;
