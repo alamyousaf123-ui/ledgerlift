@@ -116,12 +116,19 @@ export default async function handler(req: any, res: any) {
 
   if (event.type === "customer.subscription.created" || event.type === "customer.subscription.updated" || event.type === "customer.subscription.deleted") {
     try {
-      const subscription = event.data.object as Stripe.Subscription;
+      const eventSubscription = event.data.object as Stripe.Subscription;
+      // Stripe may retry or deliver lifecycle events out of order. Read the current
+      // subscription from Stripe instead of applying potentially stale event payload.
+      const subscription = await stripe.subscriptions.retrieve(eventSubscription.id);
       const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
       const userId = subscription.metadata?.ledgerlift_user_id;
       const plan = subscription.metadata?.ledgerlift_plan;
       if (!userId || (plan !== "pro" && plan !== "business")) {
         return res.status(400).json({ error: "Subscription is missing LedgerLift account metadata" });
+      }
+      const customer = await stripe.customers.retrieve(customerId);
+      if ("deleted" in customer || customer.metadata?.ledgerlift_user_id !== userId) {
+        return res.status(400).json({ error: "Stripe customer does not match the LedgerLift account" });
       }
       const active = subscription.status === "active" || subscription.status === "trialing";
       const periodStart = (subscription as any).current_period_start;
