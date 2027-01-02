@@ -409,13 +409,29 @@ function MainApp() {
     if (!supabase || !user) throw new Error("Please sign in to use LedgerLift tools. Your account includes two free conversions per day.");
     const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
     if (sessionError || !sessionData.session?.access_token) throw new Error("Your login session has expired. Please sign in again.");
-    const response = await fetch("/api/consume-allowance", {
+    const token = sessionData.session.access_token;
+
+    // Match invoice export: spend a purchased credit first, then fall back to
+    // the included free or subscription allowance when no purchased credits remain.
+    const { data: balanceData, error: balanceError } = await supabase
+      .from("credit_balances")
+      .select("balance")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (balanceError) throw new Error("We couldn't check your conversion credits. Please try again.");
+    const currentCredits = Number(balanceData?.balance ?? 0);
+
+    const response = await fetch(currentCredits > 0 ? "/api/consume-credit" : "/api/consume-allowance", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionData.session.access_token}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ requestId }),
     });
     const result = await response.json();
-    if (!response.ok || !result.success) throw new Error(result.error || "Your conversion allowance is unavailable.");
+    if (!response.ok || !result.success) {
+      if (typeof result.balance === "number") setCredits(result.balance);
+      throw new Error(result.error || "Your conversion allowance is unavailable.");
+    }
+    if (currentCredits > 0 && typeof result.balance === "number") setCredits(result.balance);
     setBalanceRefreshKey((current) => current + 1);
   }
 
