@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import * as pdfjsLib from "pdfjs-dist";
 import { PDFDocument } from "pdf-lib";
 
@@ -73,6 +74,7 @@ export default function PdfCompressTool() {
         page.cleanup();
       }
       const bytes = await output.save({ useObjectStreams: true });
+      await authorizeToolUsage();
       downloadPdf(bytes, file.name.replace(/\.pdf$/i, "") + "-compressed.pdf");
       const before = file.size;
       const after = bytes.byteLength;
