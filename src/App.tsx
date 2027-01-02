@@ -494,7 +494,8 @@ function MainApp() {
   }
 
   async function downloadExcel() {
-    if (!data || downloadBusy || (Boolean(user) && !downloadRequestId)) return;
+    if (!data || downloadBusy) return;
+    const requestId = downloadRequestId || crypto.randomUUID();
 
     setDownloadBusy(true);
     setError("");
@@ -541,7 +542,7 @@ function MainApp() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${sessionData.session.access_token}`,
           },
-          body: JSON.stringify({ requestId: downloadRequestId }),
+          body: JSON.stringify({ requestId }),
         });
         const result = await response.json();
         if (!response.ok || !result.success) {
@@ -787,7 +788,7 @@ function MainApp() {
             <p>Supplier: {data.supplier}</p>
             <p>Total: {data.currency} {data.total}</p>
 
-            <button onClick={downloadExcel} disabled={downloadBusy || (Boolean(user) && (creditsLoading || !downloadRequestId))}>
+            <button onClick={downloadExcel} disabled={downloadBusy || creditsLoading}>
               Download Excel file
             </button>
           </div>
