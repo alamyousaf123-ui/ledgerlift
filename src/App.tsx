@@ -623,7 +623,7 @@ function MainApp() {
       <section className="tool-directory" id="all-tools" aria-labelledby="tool-directory-title">
         <div className="directory-heading">
           <div><p className="eyebrow">EXPLORE LEDGERLIFT</p><h2 id="tool-directory-title">Find the right tool for the job</h2><p>Pick a tool below to jump straight to it. Search matches tool names and common tasks.</p></div>
-          <a href="#customer-account" className="directory-pricing-link">View pricing →</a>
+          <a href="#landing-pricing-title" className="directory-pricing-link">View pricing →</a>
         </div>
         {(() => {
           const tools = [
@@ -718,10 +718,12 @@ function MainApp() {
           <div><p className="eyebrow">SIMPLE ONE-OFF PRICING</p><h2 id="landing-pricing-title">Choose a plan that fits your document workload</h2><p>Start free with 2 conversions per day. Upgrade for 200 or 500 conversions per month. One-off credit packs remain available. LedgerLift is not VAT registered, so no VAT is added to these prices.</p></div>
           <div className="landing-price-grid">
             <a href="#customer-account" className="landing-price-card"><span>1 conversion</span><strong>£2.99</strong><small>One-off payment</small></a>
-            <a href="#customer-account" className="landing-price-card popular"><span>10 conversions</span><strong>£9.99</strong><small>One-off payment</small></a>
+            <a href="#customer-account" className="landing-price-card popular"><span>10 conversions</span><strong>£9.99</strong><small>One-off payment · Best value</small></a>
             <a href="#customer-account" className="landing-price-card"><span>30 conversions</span><strong>£24.99</strong><small>One-off payment</small></a>
+            <a href="#customer-account" className="landing-price-card"><span>LedgerLift Pro</span><strong>£8.99/month</strong><small>200 conversions each month</small></a>
+            <a href="#customer-account" className="landing-price-card"><span>LedgerLift Business</span><strong>£19.99/month</strong><small>500 conversions each month</small></a>
           </div>
-          <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to buy credits</a>
+          <a className="landing-pricing-cta" href="#customer-account">Sign in or create an account to choose a plan</a>
         </section>
       )}
 
