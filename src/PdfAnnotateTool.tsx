@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 function save(bytes: Uint8Array) {
@@ -30,6 +31,7 @@ export default function PdfAnnotateTool() {
       if (px > size.width || py > size.height) throw new Error(`Position must be within this page (up to ${Math.round(size.width)} × ${Math.round(size.height)} points).`);
       const font = await doc.embedFont(StandardFonts.Helvetica);
       target.drawText(text.trim() || "Note", { x: px, y: py, size: 14, font, color: rgb(0.08, 0.25, 0.45), maxWidth: Math.max(40, size.width - px) });
+      await authorizeToolUsage();
       save(await doc.save());
       setMessage("Your annotation has been added and the PDF downloaded. The original file is unchanged.");
     } catch (error) {
