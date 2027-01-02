@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { authorizeToolUsage } from "./authorizeToolUsage";
 import { PDFDocument, rgb } from "pdf-lib";
 
 function download(bytes: Uint8Array) {
@@ -51,6 +52,7 @@ export default function PdfMarkupTool() {
       } else {
         target.drawEllipse({ x: px + w / 2, y: py + h / 2, xScale: w / 2, yScale: h / 2, borderColor: blue, borderWidth: 2, borderOpacity: alpha });
       }
+      await authorizeToolUsage();
       download(await doc.save());
       setMessage("Markup added and the new PDF downloaded. The original file is unchanged. Markup is visual only and is not secure redaction.");
     } catch (error) {
