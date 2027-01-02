@@ -27,7 +27,11 @@ export default async function handler(req: any, res: any) {
   if (failure?.error) { console.error("Owner dashboard query failed", failure.error); return res.status(500).json({ error: "Unable to load dashboard data." }); }
   const active = (entitlements.data || []).filter(x => ["active","trialing"].includes(x.subscription_status) && x.current_period_end && new Date(x.current_period_end) > now);
   const planCounts = { free: 0, pro: 0, business: 0 };
-  for (const row of active) if (row.plan === "pro" || row.plan === "business") planCounts[row.plan]++; else planCounts.free++;
+  for (const row of active) {
+    if (row.plan === "pro") planCounts.pro++;
+    else if (row.plan === "business") planCounts.business++;
+    else planCounts.free++;
+  }
   const usageRows = usage.data || [];
   const totalCredits = (credits.data || []).reduce((sum, row) => sum + Number(row.balance || 0), 0);
   const transactionRows = transactions.data || [];
